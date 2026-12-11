@@ -31,6 +31,10 @@ import { profile } from "../data/profile";
         Admin token <span class="muted">(the INDEX_TOKEN secret)</span>
         <input type="password" id="token" required autocomplete="current-password" />
       </label>
+      <label class="remember">
+        <input type="checkbox" id="remember" checked />
+        Remember me on this device
+      </label>
       <button class="btn btn-primary" type="submit">Show stats</button>
     </form>
 
@@ -281,7 +285,12 @@ import { profile } from "../data/profile";
     // ---- Loading -------------------------------------------------------------------
 
     function token() {
-      return sessionStorage.getItem(TOKEN_KEY) ?? "";
+      return localStorage.getItem(TOKEN_KEY) ?? sessionStorage.getItem(TOKEN_KEY) ?? "";
+    }
+
+    function forgetToken() {
+      localStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(TOKEN_KEY);
     }
 
     function showSignIn(note = "") {
@@ -299,7 +308,7 @@ import { profile } from "../data/profile";
         const res = await fetch(`/api/stats?days=${days}`, { headers: { Authorization: `Bearer ${token()}` } });
         const data = await res.json().catch(() => ({}));
         if (res.status === 401) {
-          sessionStorage.removeItem(TOKEN_KEY);
+          forgetToken();
           return showSignIn("That token isn't right.");
         }
         if (!res.ok) throw new Error(data.error ?? `Error ${res.status}`);
@@ -315,12 +324,14 @@ import { profile } from "../data/profile";
 
     signIn.addEventListener("submit", (e) => {
       e.preventDefault();
-      // sessionStorage: forgotten when the tab closes.
-      sessionStorage.setItem(TOKEN_KEY, ($("token") as HTMLInputElement).value.trim());
+      // Remembered: kept in this browser until "Sign out". Otherwise forgotten when the tab closes.
+      const value = ($("token") as HTMLInputElement).value.trim();
+      forgetToken();
+      (($("remember") as HTMLInputElement).checked ? localStorage : sessionStorage).setItem(TOKEN_KEY, value);
       load();
     });
     $("sign-out").addEventListener("click", () => {
-      sessionStorage.removeItem(TOKEN_KEY);
+      forgetToken();
       showSignIn();
     });
     $("refresh").addEventListener("click", load);
@@ -405,7 +416,14 @@ import { profile } from "../data/profile";
     gap: 6px;
     font-weight: 600;
   }
-  .sign-in input {
+  .sign-in .remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .sign-in input:not([type="checkbox"]) {
     font: inherit;
     padding: 10px 12px;
     border: 1px solid var(--line);
