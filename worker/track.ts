@@ -1,19 +1,31 @@
-// POST /api/track: anonymous, cookieless visitor analytics, stored in Workers Analytics Engine.
+// POST /api/track: anonymous, cookieless visitor analytics, stored in Cloudflare D1.
 //
-// The page sends small events (see src/scripts/track.ts); this file validates them and writes one
-// data point each. No cookies, no browser storage, no raw IPs: a visitor is a hash of their IP, browser
+// The page sends small events (see src/scripts/track.ts); this file validates them and stores one
+// row each. No cookies, no browser storage, no raw IPs: a visitor is a hash of their IP, browser
 // and the date (same idea as the chat quota), so visits can't be linked across days. A page view id,
-// generated in memory by the page, groups the events of one visit.
-//
-// Data point layout (the stats queries in worker/stats.ts depend on it):
-//   index1   event name
-//   blob1    event name          blob5  country (Cloudflare, 2 letters)
-//   blob2    label               blob6  device: mobile | tablet | desktop
-//   blob3    visitor (daily hash) blob7  source: utm_source, referring site, or "direct"
-//   blob4    page view id         blob8  path
-//   double1  value (seconds, scroll %, ...)
+// generated in memory by the page, groups the events of one visit. Rows older than RETENTION_DAYS
+// are deleted automatically. The stats queries in worker/stats.ts read the same table.
 
-export const DATASET = "portfolio_events";
+export const RETENTION_DAYS = 90;
+
+/** Created on first use, so a fresh database needs no migration step. */
+export const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS events (
+    id INTEGER PRIMARY KEY,
+    ts INTEGER NOT NULL,            -- unix time, seconds
+    event TEXT NOT NULL,
+    label TEXT NOT NULL DEFAULT '',
+    visitor TEXT NOT NULL,          -- daily anonymous hash
+    page_view TEXT,                 -- groups the events of one visit; NULL for server events
+    country TEXT NOT NULL DEFAULT '',
+    device TEXT NOT NULL DEFAULT '',
+    source TEXT NOT NULL DEFAULT '', -- only on page_view
+    path TEXT NOT NULL DEFAULT '',
+    value REAL NOT NULL DEFAULT 0   -- seconds, scroll %, ...
+  )`,
+  "CREATE INDEX IF NOT EXISTS events_event_ts ON events (event, ts)",
+  "CREATE INDEX IF NOT EXISTS events_ts ON events (ts)",
+];
 
 /** Events the page may send. Anything else is dropped. */
 export const CLIENT_EVENTS = new Set([
@@ -75,30 +87,50 @@ export async function visitorHash(ip: string, userAgent: string): Promise<string
   return [...new Uint8Array(digest)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-type Dataset = { writeDataPoint(point: { indexes?: string[]; blobs?: string[]; doubles?: number[] }): void };
-
-/** The dataset is optional: without the binding, tracking is a no-op (local dev, tests). */
-function dataset(env: Env): Dataset | undefined {
-  return (env as { EVENTS?: Dataset }).EVENTS;
+/** The database is optional: without the binding, tracking is a no-op (local dev, tests). */
+function database(env: Env): D1Database | undefined {
+  return (env as { EVENTS_DB?: D1Database }).EVENTS_DB;
 }
 
-function write(env: Env, event: string, label: string, visitor: string, pageView: string, request: Request, extra: { source?: string; path?: string; value?: number }) {
+// Once per isolate: create the table if needed. Retried on the next event if it fails.
+const ready = new WeakMap<D1Database, Promise<unknown>>();
+export function ensureSchema(db: D1Database): Promise<unknown> {
+  let p = ready.get(db);
+  if (!p) {
+    p = db.batch(SCHEMA.map((sql) => db.prepare(sql))).catch((err) => {
+      ready.delete(db);
+      throw err;
+    });
+    ready.set(db, p);
+  }
+  return p;
+}
+
+async function write(env: Env, event: string, label: string, visitor: string, pageView: string, request: Request, extra: { source?: string; path?: string; value?: number }) {
+  const db = database(env);
+  if (!db) return;
+  await ensureSchema(db);
   const ua = request.headers.get("User-Agent") ?? "";
   const country = String((request as { cf?: { country?: unknown } }).cf?.country ?? "").slice(0, 2);
-  dataset(env)?.writeDataPoint({
-    indexes: [event],
-    blobs: [event, label, visitor, pageView, country, deviceOf(ua), extra.source ?? "", extra.path ?? ""],
-    doubles: [extra.value ?? 0],
-  });
+  const now = Math.floor(Date.now() / 1000);
+  const insert = db
+    .prepare("INSERT INTO events (ts, event, label, visitor, page_view, country, device, source, path, value) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)")
+    .bind(now, event, label, visitor, pageView || null, country, deviceOf(ua), extra.source ?? "", extra.path ?? "", extra.value ?? 0);
+  // About one write in 200 also removes expired rows, so old data never piles up.
+  if (Math.random() < 0.005) {
+    await db.batch([insert, db.prepare("DELETE FROM events WHERE ts < ?1").bind(now - RETENTION_DAYS * 86_400)]);
+  } else {
+    await insert.run();
+  }
 }
 
 /** Records an event the Worker observed itself, e.g. a chat question. Never throws. */
 export async function recordServerEvent(env: Env, request: Request, event: ServerEvent, label = ""): Promise<void> {
   try {
-    if (!dataset(env)) return;
+    if (!database(env)) return;
     const ua = request.headers.get("User-Agent") ?? "";
     const visitor = await visitorHash(request.headers.get("CF-Connecting-IP") ?? "unknown", ua);
-    write(env, event, cleanLabel(label), visitor, "", request, {});
+    await write(env, event, cleanLabel(label), visitor, "", request, {});
   } catch (err) {
     console.error("analytics write failed", err);
   }
@@ -136,11 +168,15 @@ export async function handleTrack(request: Request, env: Env): Promise<Response>
   const value = Number.isFinite(raw) ? Math.min(Math.max(raw, 0), 86_400) : 0;
   const path = cleanLabel(body.p).slice(0, 60) || "/";
 
-  write(env, event, cleanLabel(body.l), await visitorHash(ip, ua), pageView, request, {
-    value,
-    path,
-    // The source only matters on the page view; other events would just repeat it.
-    source: event === "page_view" ? sourceOf(body.utm, body.ref, url.hostname) : "",
-  });
+  try {
+    await write(env, event, cleanLabel(body.l), await visitorHash(ip, ua), pageView, request, {
+      value,
+      path,
+      // The source only matters on the page view; other events would just repeat it.
+      source: event === "page_view" ? sourceOf(body.utm, body.ref, url.hostname) : "",
+    });
+  } catch (err) {
+    console.error("analytics write failed", err); // never break the page over analytics
+  }
   return none;
 }

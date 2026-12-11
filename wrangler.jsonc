@@ -59,13 +59,6 @@
 			}
 		}
 	],
-	// Anonymous visitor analytics (worker/track.ts). The dataset is created on the first event.
-	"analytics_engine_datasets": [
-		{
-			"binding": "EVENTS",
-			"dataset": "portfolio_events"
-		}
-	],
 	"observability": {
 		"enabled": true
 	},
@@ -73,6 +66,14 @@
 		{
 			"binding": "ANSWER_CACHE",
 			"id": "50e7e118a3d441a090ee5a1e7775f83e"
+		}
+	],
+	// Anonymous visitor analytics (worker/track.ts). The Worker creates its table on first use.
+	"d1_databases": [
+		{
+			"binding": "EVENTS_DB",
+			"database_name": "portfolio-analytics",
+			"database_id": "b6ed3892-a436-4676-a493-b579c0b6bea5"
 		}
 	]
 	// Secrets (not in this file): ANTHROPIC_API_KEY, INDEX_TOKEN. Set with `npx wrangler secret put`.

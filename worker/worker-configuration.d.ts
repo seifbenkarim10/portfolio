@@ -7,7 +7,7 @@ interface __BaseEnv_Env {
 	VISITOR_LIMITER: RateLimit;
 	GLOBAL_LIMITER: RateLimit;
 	TRACK_LIMITER: RateLimit;
-	EVENTS: AnalyticsEngineDataset;
+	EVENTS_DB: D1Database;
 	AI: Ai;
 	ASSETS: Fetcher;
 }

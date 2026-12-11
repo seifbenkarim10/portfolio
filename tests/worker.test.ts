@@ -559,12 +559,31 @@ describe("automatic reindex", () => {
 });
 
 describe("visitor analytics", () => {
-  type Point = { indexes: string[]; blobs: string[]; doubles: number[] };
+  /** D1 on top of an in-memory SQLite database, so the real SQL runs in the tests. */
+  function fakeD1() {
+    const { Database } = require("bun:sqlite");
+    const sql = new Database(":memory:");
+    const statement = (query: string, args: unknown[] = []): any => ({
+      bind: (...a: unknown[]) => statement(query, a),
+      run: async () => (sql.query(query).run(...args), { success: true, results: [] }),
+      all: async () => ({ success: true, results: sql.query(query).all(...args) }),
+    });
+    const db = {
+      prepare: (query: string) => statement(query),
+      batch: async (stmts: any[]) => {
+        const out = [];
+        for (const s of stmts) out.push(await s.all());
+        return out;
+      },
+    };
+    return { sql, db };
+  }
   function withEvents() {
     const made = makeEnv();
-    const points: Point[] = [];
-    (made.env as any).EVENTS = { writeDataPoint: (p: Point) => points.push(p) };
-    return { ...made, points };
+    const d1 = fakeD1();
+    (made.env as any).EVENTS_DB = d1.db;
+    const rows = () => d1.sql.query("SELECT * FROM events ORDER BY id").all() as Record<string, any>[];
+    return { ...made, ...d1, rows };
   }
   const browser = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148 Safari/604.1";
   const send = (env: Env, body: unknown, headers: Record<string, string> = {}) =>
@@ -576,51 +595,57 @@ describe("visitor analytics", () => {
   const pv = "4f1c2b3a-0000-4000-8000-123456789abc";
 
   test("a page view is stored with source, device and an anonymous visitor hash", async () => {
-    const { env, points } = withEvents();
+    const { env, rows } = withEvents();
     const { res } = await send(env, { e: "page_view", pv, p: "/", ref: "https://www.linkedin.com/feed/", utm: "" });
     expect(res.status).toBe(204);
-    expect(points.length).toBe(1);
-    const [p] = points;
-    expect(p.indexes).toEqual(["page_view"]);
-    expect(p.blobs[0]).toBe("page_view");
-    expect(p.blobs[2]).toMatch(/^[0-9a-f]{24}$/);
-    expect(p.blobs.join("|")).not.toContain("9.9.9.9");
-    expect(p.blobs[3]).toBe(pv);
-    expect(p.blobs[5]).toBe("mobile");
-    expect(p.blobs[6]).toBe("linkedin");
+    const all = rows();
+    expect(all.length).toBe(1);
+    const [r] = all;
+    expect(r.event).toBe("page_view");
+    expect(r.visitor).toMatch(/^[0-9a-f]{24}$/);
+    expect(JSON.stringify(r)).not.toContain("9.9.9.9");
+    expect(r.page_view).toBe(pv);
+    expect(r.device).toBe("mobile");
+    expect(r.source).toBe("linkedin");
+    expect(Math.abs(r.ts - Date.now() / 1000)).toBeLessThan(5);
   });
 
   test("labels are cleaned and values bounded", async () => {
-    const { env, points } = withEvents();
+    const { env, rows } = withEvents();
     await send(env, { e: "click", pv, l: "  hero:\n Start   a project " + "x".repeat(200), v: 1e12 });
-    expect(points[0].blobs[1].startsWith("hero: Start a project x")).toBe(true);
-    expect(points[0].blobs[1].length).toBe(80);
-    expect(points[0].doubles[0]).toBe(86_400);
+    const [r] = rows();
+    expect(r.label.startsWith("hero: Start a project x")).toBe(true);
+    expect(r.label.length).toBe(80);
+    expect(r.value).toBe(86_400);
   });
 
   test("unknown events, missing page view ids, other origins and bots are not stored", async () => {
-    const { env, points } = withEvents();
+    const { env, sql } = withEvents();
     expect((await send(env, { e: "purchase", pv })).res.status).toBe(400);
     expect((await send(env, { e: "click", pv: "x" })).res.status).toBe(400);
     expect((await send(env, "not json")).res.status).toBe(400);
     expect((await send(env, { e: "click", pv }, { Origin: "https://evil.test" })).res.status).toBe(403);
     expect((await send(env, { e: "click", pv }, { "User-Agent": "Googlebot/2.1" })).res.status).toBe(204);
     expect((await call(env, "/api/track")).res.status).toBe(405);
-    expect(points.length).toBe(0);
+    const table = sql.query("SELECT name FROM sqlite_master WHERE name = 'events'").get();
+    if (table) expect(sql.query("SELECT COUNT(*) AS n FROM events").get().n).toBe(0);
   });
 
-  test("works without the dataset binding", async () => {
+  test("works without the database binding, and a database error doesn't break the page", async () => {
     const { env } = makeEnv();
+    expect((await send(env, { e: "page_view", pv })).res.status).toBe(204);
+    (env as any).EVENTS_DB = { prepare: () => { throw new Error("D1 down"); }, batch: async () => { throw new Error("D1 down"); } };
     expect((await send(env, { e: "page_view", pv })).res.status).toBe(204);
   });
 
   test("chat questions are recorded by the Worker, without the question text", async () => {
-    const { env, points } = withEvents();
+    const { env, rows } = withEvents();
     const { res } = await ask(env, [{ role: "user", content: "Tell me about the auth service" }]);
     expect(res.status).toBe(200);
-    const q = points.find((p) => p.blobs[0] === "chat_question")!;
-    expect(q.blobs[1]).toBe("first · model");
-    expect(JSON.stringify(points)).not.toContain("auth service");
+    const q = rows().find((r) => r.event === "chat_question")!;
+    expect(q.label).toBe("first · model");
+    expect(q.page_view).toBeNull();
+    expect(JSON.stringify(rows())).not.toContain("auth service");
   });
 
   test("source, device and label helpers", async () => {
@@ -636,40 +661,43 @@ describe("visitor analytics", () => {
     expect(cleanLabel(42)).toBe("");
   });
 
-  test("stats need the token, then query Analytics Engine", async () => {
-    const { env } = makeEnv();
-    expect((await call(env, "/api/stats")).res.status).toBe(401);
-
+  test("stats need the token, then aggregate the stored events", async () => {
+    const bare = makeEnv().env;
+    expect((await call(bare, "/api/stats")).res.status).toBe(401);
     const auth = { headers: { Authorization: "Bearer secret-token" } };
-    expect((await call(env, "/api/stats", auth)).res.status).toBe(503); // secrets not set
+    expect((await call(bare, "/api/stats", auth)).res.status).toBe(503); // no database binding
 
-    Object.assign(env as any, { CF_ACCOUNT_ID: "acc123", CF_API_TOKEN: "cf-token" });
-    const realFetch = globalThis.fetch;
-    const queries: string[] = [];
-    globalThis.fetch = (async (url: string, init: RequestInit) => {
-      expect(url).toBe("https://api.cloudflare.com/client/v4/accounts/acc123/analytics_engine/sql");
-      expect((init.headers as Record<string, string>).Authorization).toBe("Bearer cf-token");
-      const sql = String(init.body);
-      queries.push(sql);
-      const data = sql.includes("AS event, SUM") && !sql.includes("blob2")
-        ? [{ event: "page_view", n: "12", visitors: "5", views: "12" }]
-        : [];
-      return Response.json({ meta: [], data, rows: data.length });
-    }) as typeof fetch;
-    try {
-      const { res, text } = await call(env, "/api/stats?days=500", auth);
-      expect(res.status).toBe(200);
-      const body = JSON.parse(text);
-      expect(body.days).toBe(90);
-      expect(body.events).toEqual([{ event: "page_view", n: 12, visitors: 5, views: 12 }]);
-      expect(queries.length).toBe(8);
-      for (const q of queries) {
-        expect(q).toContain("FROM portfolio_events WHERE timestamp > NOW() - INTERVAL '90' DAY");
-        expect(q.endsWith("FORMAT JSON")).toBe(true);
-      }
-    } finally {
-      globalThis.fetch = realFetch;
-    }
+    const { env, sql } = withEvents();
+    // Empty database: the table is created and every list comes back empty.
+    const empty = JSON.parse((await call(env, "/api/stats", auth)).text);
+    expect(empty.events).toEqual([]);
+    expect(empty.engaged).toEqual([{ seconds: 0, views: 0 }]);
+
+    // Two visits from different visitors, plus one event older than the period.
+    const pv2 = "9a9a9a9a-1111-4111-8111-abcdefabcdef";
+    await send(env, { e: "page_view", pv, ref: "https://www.google.com/" });
+    await send(env, { e: "section_view", pv, l: "work" });
+    await send(env, { e: "scroll_depth", pv, v: 50 });
+    await send(env, { e: "engaged", pv, v: 30 });
+    await send(env, { e: "engaged", pv, v: 10 });
+    await send(env, { e: "page_view", pv: pv2 }, { "CF-Connecting-IP": "8.8.8.8" });
+    await send(env, { e: "engaged", pv: pv2, v: 20 }, { "CF-Connecting-IP": "8.8.8.8" });
+    sql.query("UPDATE events SET ts = ts - 10 * 86400 WHERE id = (SELECT MAX(id) FROM events)").run();
+
+    const { res, text } = await call(env, "/api/stats?days=7", auth);
+    expect(res.status).toBe(200);
+    const s = JSON.parse(text);
+    expect(s.days).toBe(7);
+    const pageViews = s.events.find((r: any) => r.event === "page_view");
+    expect(pageViews).toEqual({ event: "page_view", n: 2, visitors: 2, views: 2 });
+    expect(s.labels).toContainEqual({ event: "section_view", label: "work", n: 1, views: 1 });
+    expect(s.engaged).toEqual([{ seconds: 40, views: 1 }]); // the 10-day-old event is outside the period
+    expect(s.scroll).toEqual([{ depth: 50, views: 1 }]);
+    expect(s.sources).toContainEqual({ name: "google", n: 1 });
+    expect(s.sources).toContainEqual({ name: "direct", n: 1 });
+    expect(s.devices).toEqual([{ name: "mobile", n: 2 }]);
+    expect(s.daily.length).toBe(1);
+    expect(s.daily[0].visitors).toBe(2);
   });
 
   test("days are parsed safely", async () => {
@@ -677,6 +705,7 @@ describe("visitor analytics", () => {
     expect(parseDays(null)).toBe(7);
     expect(parseDays("30")).toBe(30);
     expect(parseDays("0")).toBe(1);
+    expect(parseDays("500")).toBe(90);
     expect(parseDays("7; DROP TABLE x")).toBe(7);
   });
 });

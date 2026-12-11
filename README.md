@@ -176,25 +176,25 @@ or Do Not Track enabled send nothing, and crawlers are ignored. That's why there
 | Part | Where |
 | --- | --- |
 | Events sent from the page | `src/scripts/track.ts` (used by `index.astro` and `ChatWidget.astro`) |
-| Validation and storage in Workers Analytics Engine | `worker/track.ts` (`POST /api/track`) |
+| Validation and storage in Cloudflare D1 | `worker/track.ts` (`POST /api/track`) |
 | Chat events, recorded server-side | `worker/chat.ts` |
 | Queries for the dashboard | `worker/stats.ts` (`GET /api/stats`) |
 | Dashboard | `src/pages/stats.astro` |
 
-Data is kept for 3 months. Writes and queries fit in Cloudflare's free plan.
+Events are kept for 90 days, then deleted automatically. The free D1 plan (100,000 writes a day)
+is far more than a portfolio needs.
 
-One-time setup for the dashboard (the events themselves need nothing: the dataset is created on the
-first event after deploy):
+Setup: none beyond the D1 database in `wrangler.jsonc` (`EVENTS_DB`, created once with
+`npx wrangler d1 create portfolio-analytics --binding EVENTS_DB --update-config`). The Worker
+creates its table on first use. Open `https://<your-site>/stats` and sign in with your
+`INDEX_TOKEN`. Tick "Don't count my own visits from this browser" on each browser you use, so
+your visits don't skew the numbers.
 
-1. Create an API token: Cloudflare dashboard → My Profile → API Tokens → Create Token → Custom
-   token, with the permission **Account → Account Analytics → Read**.
-2. Add it and your account id (shown by `npx wrangler whoami`) as secrets:
-   ```sh
-   npx wrangler secret put CF_API_TOKEN
-   npx wrangler secret put CF_ACCOUNT_ID
-   ```
-3. Open `https://<your-site>/stats` and sign in with your `INDEX_TOKEN`. Tick "Don't count my
-   own visits from this browser" on each browser you use, so your visits don't skew the numbers.
+To look at the raw events:
+
+```sh
+npx wrangler d1 execute portfolio-analytics --remote --command "SELECT * FROM events ORDER BY id DESC LIMIT 20"
+```
 
 Nothing is sent from `localhost`. To see where visitors come from when you share a link, add
 `?utm_source=...` to it, for example `https://<your-site>/?utm_source=cv`.
