@@ -1,0 +1,502 @@
+---
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import Base from "../layouts/Base.astro";
+import {
+  profile,
+  services,
+  included,
+  projects,
+  experience,
+  skills,
+  education,
+  languages,
+  WEB3FORMS_ACCESS_KEY,
+} from "../data/profile";
+
+// Optional files: drop them in public/ and they appear on the next build.
+const publicFile = (name: string) => existsSync(join(process.cwd(), "public", name));
+const photo = ["photo.webp", "photo.jpg", "photo.jpeg", "photo.png"].find(publicFile);
+const hasCv = publicFile("cv.pdf");
+
+const initials = profile.name
+  .split(" ")
+  .map((w) => w[0])
+  .slice(0, 2)
+  .join("");
+const kinds = [...new Set(projects.map((p) => p.kind))];
+const countByKind = (k: string) => projects.filter((p) => p.kind === k).length;
+const year = new Date().getFullYear();
+const current = experience[0];
+
+const navLinks = [
+  { href: "#services", label: "Services" },
+  { href: "#work", label: "Work" },
+  { href: "#career", label: "Career" },
+  { href: "#skills", label: "Skills" },
+];
+---
+
+<Base image={photo ? `/${photo}` : undefined}>
+  <header class="site-header" id="site-header">
+    <div class="container">
+      <a class="brand" href="#top" aria-label={`${profile.name}, back to top`}>
+        <span class="brand-mark" aria-hidden="true">{initials}</span>
+        <span class="brand-name">{profile.name}</span>
+      </a>
+      <nav class="nav" id="site-nav" aria-label="Main">
+        {navLinks.map((l) => <a class="nav-link" href={l.href}>{l.label}</a>)}
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-primary nav-cta" href="#contact">Contact</a>
+        <button class="icon-btn" type="button" id="theme-toggle" aria-label="Switch color theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+          </svg>
+        </button>
+        <button
+          class="icon-btn menu-toggle"
+          type="button"
+          id="menu-toggle"
+          aria-label="Open menu"
+          aria-controls="site-nav"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="badge"><span class="dot" aria-hidden="true"></span>{profile.availability}</p>
+          <h1>
+            <span class="hello">Hi, I'm</span>
+            {profile.name}
+          </h1>
+          <p class="role">{profile.role}</p>
+          <p class="headline">{profile.headline}</p>
+          <p class="intro">{profile.intro}</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#contact">Start a project <span aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href="#work">See my work</a>
+            {hasCv && (
+              <a class="btn btn-ghost" href="/cv.pdf" download>
+                Download CV
+              </a>
+            )}
+          </div>
+          <ul class="hero-meta">
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>
+              {profile.location}
+            </li>
+            <li>
+              <a href={profile.linkedin} target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"></path></svg>
+                LinkedIn
+              </a>
+            </li>
+            {profile.github && (
+              <li>
+                <a href={profile.github} target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path></svg>
+                  GitHub
+                </a>
+              </li>
+            )}
+          </ul>
+        </div>
+        <div class="portrait">
+          {photo ? (
+            <img
+              src={`/${photo}`}
+              alt={`Portrait of ${profile.name}`}
+              width="512"
+              height="512"
+              fetchpriority="high"
+              decoding="async"
+            />
+          ) : (
+            <div class="portrait-fallback" aria-hidden="true">{initials}</div>
+          )}
+          <p class="portrait-chip">
+            <span class="chip-label">Currently</span>
+            {current.role} @ {current.company.split(" (")[0]}
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="services">
+      <div class="container">
+        <p class="eyebrow">Freelance</p>
+        <h2 class="section-title">What I can build for you</h2>
+        <p class="section-lead">
+          For small businesses that want a website that sells, informs or brings in requests, built
+          and maintained by an engineer who runs production systems every day.
+        </p>
+        <div class="grid-3">
+          {services.map((s, i) => (
+            <article class="card service reveal">
+              <span class="service-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </article>
+          ))}
+        </div>
+        <div class="included-box reveal">
+          <h3>Included in every website</h3>
+          <ul class="included">
+            {included.map((i) => <li>{i}</li>)}
+          </ul>
+          <a class="btn btn-primary" href="#contact">Ask for a quote</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="work">
+      <div class="container">
+        <p class="eyebrow">Selected work</p>
+        <h2 class="section-title">Projects</h2>
+        <p class="section-lead">Client websites, professional systems and engineering projects.</p>
+        <div class="filters" role="group" aria-label="Filter projects">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">
+            All <span class="count">{projects.length}</span>
+          </button>
+          {kinds.map((k) => (
+            <button class="filter" type="button" data-filter={k} aria-pressed="false">
+              {k} <span class="count">{countByKind(k)}</span>
+            </button>
+          ))}
+        </div>
+        <div class="projects">
+          {projects.map((p) => (
+            <article class="card project reveal" data-kind={p.kind}>
+              <div class="project-top">
+                <div>
+                  <h3>{p.title}</h3>
+                  <p class="context">{p.context}</p>
+                </div>
+                <span class="kind" data-kind={p.kind}>{p.kind}</span>
+              </div>
+              <p>{p.summary}</p>
+              <ul>
+                {p.points.map((pt) => <li>{pt}</li>)}
+              </ul>
+              {p.link && (
+                <p class="project-link">
+                  <a href={p.link} target="_blank" rel="noopener">
+                    {p.link.includes("github.com") ? "View on GitHub" : "View project"} ↗
+                  </a>
+                </p>
+              )}
+              <div class="tags">
+                {p.stack.map((t) => <span class="tag">{t}</span>)}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="career">
+      <div class="container">
+        <p class="eyebrow">Career</p>
+        <h2 class="section-title">Experience</h2>
+        <ol class="timeline">
+          {experience.map((j) => (
+            <li class="job reveal">
+              <div class="card">
+                <div class="job-head">
+                  <h3>{j.role}</h3>
+                  <span class="period">{j.period} · {j.place}</span>
+                </div>
+                <p class="company">{j.company}</p>
+                <ul>
+                  {j.points.map((pt) => <li>{pt}</li>)}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div class="two-col">
+          <div class="card reveal">
+            <h3>Education</h3>
+            <ul class="plain-list">
+              {education.map((e) => (
+                <li>
+                  <strong>{e.title}</strong>
+                  <span>{e.school} · {e.period}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div class="card reveal">
+            <h3>Languages</h3>
+            <ul class="plain-list">
+              {languages.map((l) => (
+                <li class="lang">
+                  <strong>{l.name}</strong>
+                  <span class="level">{l.level}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="skills">
+      <div class="container">
+        <p class="eyebrow">Toolbox</p>
+        <h2 class="section-title">Skills</h2>
+        <div class="skills">
+          {skills.map((g) => (
+            <div class="card reveal">
+              <h3>{g.group}</h3>
+              <div class="tags">
+                {g.items.map((i) => <span class="tag">{i}</span>)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="contact">
+      <div class="container">
+        <div class="contact-panel">
+          <p class="eyebrow">Contact</p>
+          <h2 class="section-title">Let's talk</h2>
+          <p class="section-lead">
+            A website for your business, a backend or AI project, or a role on your team: tell me
+            what you have in mind and I'll get back to you within two working days.
+          </p>
+          <div class="contact-grid">
+            <div class="contact-links">
+              <div class="card contact-item">
+                <a href={`mailto:${profile.email}`}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
+                  <span class="contact-text">
+                    <strong>Email</strong>
+                    <span>{profile.email}</span>
+                  </span>
+                </a>
+                <button class="icon-btn copy-btn" type="button" data-copy={profile.email} aria-label="Copy email address">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h8"></path></svg>
+                </button>
+              </div>
+              <div class="card contact-item">
+                <a href={profile.linkedin} target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"></path></svg>
+                  <span class="contact-text">
+                    <strong>LinkedIn</strong>
+                    <span>{profile.name} ↗</span>
+                  </span>
+                </a>
+              </div>
+              {profile.github && (
+                <div class="card contact-item">
+                  <a href={profile.github} target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path></svg>
+                    <span class="contact-text">
+                      <strong>GitHub</strong>
+                      <span>↗</span>
+                    </span>
+                  </a>
+                </div>
+              )}
+              <div class="card contact-item static">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>
+                <span class="contact-text">
+                  <strong>{profile.location}</strong>
+                  <span>Working remotely worldwide</span>
+                </span>
+              </div>
+            </div>
+            {WEB3FORMS_ACCESS_KEY && (
+              <form class="card" id="contact-form" action="https://api.web3forms.com/submit" method="POST">
+                <input type="hidden" name="access_key" value={WEB3FORMS_ACCESS_KEY} />
+                <input type="hidden" name="subject" value="New message from your portfolio" />
+                <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" />
+                <label>
+                  Name
+                  <input name="name" required maxlength="100" autocomplete="name" />
+                </label>
+                <label>
+                  Email
+                  <input name="email" type="email" required maxlength="200" autocomplete="email" />
+                </label>
+                <label>
+                  About
+                  <select name="topic">
+                    <option>A website or online shop</option>
+                    <option>A backend or AI project</option>
+                    <option>A job opportunity</option>
+                    <option>Something else</option>
+                  </select>
+                </label>
+                <label>
+                  Message
+                  <textarea name="message" required maxlength="5000"></textarea>
+                </label>
+                <button class="btn btn-primary" type="submit">Send message</button>
+                <p class="form-status" role="status" aria-live="polite"></p>
+              </form>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <span>© {year} {profile.name}</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+  <script>
+    const root = document.documentElement;
+
+    // Theme toggle: remembers an explicit choice, otherwise follows the system.
+    document.getElementById("theme-toggle")?.addEventListener("click", () => {
+      const current =
+        root.dataset.theme ??
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      const next = current === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem("theme", next);
+      } catch {}
+    });
+
+    // Header: shadow once scrolled, mobile menu.
+    const header = document.getElementById("site-header")!;
+    const menuBtn = document.getElementById("menu-toggle")!;
+    const onScroll = () => header.classList.toggle("scrolled", scrollY > 8);
+    addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    const setMenu = (open: boolean) => {
+      header.classList.toggle("menu-open", open);
+      menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    };
+    menuBtn.addEventListener("click", () => setMenu(!header.classList.contains("menu-open")));
+    header.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+    addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && header.classList.contains("menu-open")) {
+        setMenu(false);
+        menuBtn.focus();
+      }
+    });
+
+    // Highlight the nav link of the section in view.
+    const links = document.querySelectorAll<HTMLAnchorElement>(".nav-link");
+    const sections = [...links]
+      .map((l) => document.querySelector<HTMLElement>(l.hash))
+      .filter((s): s is HTMLElement => !!s);
+    const spy = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          links.forEach((l) => {
+            if (l.hash === `#${e.target.id}`) l.setAttribute("aria-current", "location");
+            else l.removeAttribute("aria-current");
+          });
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    sections.forEach((s) => spy.observe(s));
+
+    // Reveal cards as they scroll into view (skipped when motion is reduced).
+    const reveals = document.querySelectorAll<HTMLElement>(".reveal");
+    if (matchMedia("(prefers-reduced-motion: no-preference)").matches && "IntersectionObserver" in window) {
+      root.classList.add("can-reveal");
+      const io = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add("in");
+              io.unobserve(e.target);
+            }
+          }),
+        { rootMargin: "0px 0px -8% 0px" },
+      );
+      reveals.forEach((el) => io.observe(el));
+    }
+
+    // Project filters.
+    const buttons = document.querySelectorAll<HTMLButtonElement>(".filter");
+    const cards = document.querySelectorAll<HTMLElement>(".project");
+    buttons.forEach((b) =>
+      b.addEventListener("click", () => {
+        const f = b.dataset.filter;
+        buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        cards.forEach((c) => {
+          c.hidden = f !== "all" && c.dataset.kind !== f;
+          c.classList.add("in");
+        });
+      }),
+    );
+
+    // Copy email to clipboard.
+    const toast = document.getElementById("toast")!;
+    let toastTimer: number | undefined;
+    const showToast = (msg: string) => {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2200);
+    };
+    document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(b.dataset.copy!);
+          showToast("Email address copied");
+        } catch {
+          showToast(b.dataset.copy!);
+        }
+      }),
+    );
+
+    // Contact form: send in the background; without JS it still posts normally.
+    const form = document.getElementById("contact-form") as HTMLFormElement | null;
+    form?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = form.querySelector<HTMLElement>(".form-status")!;
+      const button = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+      button.disabled = true;
+      status.textContent = "Sending…";
+      try {
+        const res = await fetch(form.action, {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body: new FormData(form),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error();
+        form.reset();
+        status.textContent = "Thanks! Your message was sent. I'll reply soon.";
+      } catch {
+        status.textContent = "Sorry, the message couldn't be sent. Please email me directly.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</Base>

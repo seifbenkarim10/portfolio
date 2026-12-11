@@ -1,0 +1,3 @@
+[install]
+# Don't install package versions published less than 24 h ago (supply-chain guard).
+minimumReleaseAge = 86400
