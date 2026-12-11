@@ -49,7 +49,8 @@ GitHub READMEs ──────┴► chunks.json                       │ ra
 | Answering model (Workers AI or Claude), one interface | `worker/generate.ts`, `src/data/assistant.ts` |
 | Per-visitor daily question quota | `worker/quota.ts` |
 | Answer cache for repeated opening questions | `worker/answer-cache.ts` |
-| Routing, protected reindex and retrieval-debug endpoints | `worker/index.ts` |
+| Automatic reindex when the knowledge changes | `worker/auto-index.ts`, `scripts/after-deploy.ts` |
+| Routing, status, reindex and retrieval-debug endpoints | `worker/index.ts` |
 | Chat widget (UI, streaming, safe Markdown) | `src/components/ChatWidget.astro` |
 | End-to-end tests with mocked services | `tests/worker.test.ts` |
 
@@ -108,13 +109,13 @@ npx wrangler kv namespace create ANSWER_CACHE --binding ANSWER_CACHE --update-co
 
 The last command adds the KV namespace to `wrangler.jsonc`. Without it the assistant still works, just uncached.
 
-Deploy, then fill the vector index:
+Then deploy:
 
 ```sh
 bun run deploy
-curl -X POST https://seif-portfolio.<your-subdomain>.workers.dev/api/reindex \
-  -H "Authorization: Bearer <INDEX_TOKEN>"
 ```
+
+The vector index fills itself: see "Update the knowledge" below.
 
 Update `site` in `astro.config.mjs` and `SITE` in `scripts/build-knowledge.ts` to the final
 address. A custom domain can be added later in the Cloudflare dashboard (Worker → Settings → Domains).
@@ -126,12 +127,17 @@ To deploy on every push instead, connect the GitHub repo in the Cloudflare dashb
 
 ```sh
 bun run knowledge   # rebuilds src/knowledge/chunks.json from profile.ts and the GitHub READMEs
-bun run deploy
-curl -X POST https://<your-site>/api/reindex -H "Authorization: Bearer <INDEX_TOKEN>"
+bun run deploy      # deploys, then waits until the live index matches
 ```
 
-Chunk ids are stable, so reindexing updates in place. If you remove a project, delete its old
-vectors with `npx wrangler vectorize delete-vectors portfolio-knowledge --ids <id>`.
+Reindexing is automatic. The Worker stores a fingerprint of the indexed chunks in KV; on the first
+API request after a deploy whose chunks differ, it re-embeds them in the background and deletes
+vectors of removed chunks. `bun run deploy` triggers that check itself and waits for it, so the
+index is fresh before the first visitor arrives. Git-connected builds that only run
+`wrangler deploy` get the same update on the first visit.
+
+`GET /api/status` shows whether the index matches the deployed knowledge. To force a full
+re-embed: `curl -X POST https://<your-site>/api/reindex -H "Authorization: Bearer <INDEX_TOKEN>"`.
 
 ### Try the assistant locally
 

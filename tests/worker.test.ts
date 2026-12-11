@@ -64,6 +64,10 @@ function makeEnv() {
           for (const v of vs) store.set(v.id, v);
           return { mutationId: "m1" };
         },
+        deleteByIds: async (ids: string[]) => {
+          for (const id of ids) store.delete(id);
+          return { mutationId: "m2" };
+        },
         query: async (q: number[], { topK }: { topK: number }) => ({
           matches: [...store.entries()]
             .map(([id, v]) => ({ id, metadata: v.metadata, score: v.values.reduce((s, x, i) => s + x * q[i], 0) }))
@@ -268,6 +272,7 @@ describe("answer cache", () => {
     (made.env as any).ANSWER_CACHE = {
       get: async (k: string, type: string) => (kv.has(k) ? (type === "json" ? JSON.parse(kv.get(k)!) : kv.get(k)) : null),
       put: async (k: string, v: string) => void kv.set(k, v),
+      delete: async (k: string) => void kv.delete(k),
     };
     return { ...made, kv };
   }
@@ -332,6 +337,7 @@ describe("daily question quota", () => {
     (made.env as any).ANSWER_CACHE = {
       get: async (k: string, type?: string) => (kv.has(k) ? (type === "json" ? JSON.parse(kv.get(k)!) : kv.get(k)) : null),
       put: async (k: string, v: string) => void kv.set(k, v),
+      delete: async (k: string) => void kv.delete(k),
     };
     return { ...made, kv };
   }
@@ -441,6 +447,7 @@ describe("gpt-oss-120b on Workers AI", () => {
     (env as any).ANSWER_CACHE = {
       get: async (k: string, t?: string) => (kv.has(k) ? (t === "json" ? JSON.parse(kv.get(k)!) : kv.get(k)) : null),
       put: async (k: string, v: string) => void kv.set(k, v),
+      delete: async (k: string) => void kv.delete(k),
     };
     aiMode = "length";
     const { text } = await ask(env, [{ role: "user", content: "long question" }]);
@@ -487,5 +494,66 @@ describe("search query", () => {
     expect(q("What are Seif’s skills?")).toBe("What are skills?");
     expect(q("Benchmark results?")).toBe("Benchmark results?");
     expect(q("Seif")).toBe("Seif"); // nothing left: fall back to the original
+  });
+});
+
+describe("automatic reindex", () => {
+  function withKv() {
+    const made = makeEnv();
+    const kv = new Map<string, string>();
+    (made.env as any).ANSWER_CACHE = {
+      get: async (k: string, type: string) => (kv.has(k) ? (type === "json" ? JSON.parse(kv.get(k)!) : kv.get(k)) : null),
+      put: async (k: string, v: string) => void kv.set(k, v),
+      delete: async (k: string) => void kv.delete(k),
+    };
+    let embedCalls = 0;
+    const run = (made.env as any).AI.run;
+    (made.env as any).AI.run = async (model: string, input: any) => {
+      if (model.startsWith("@cf/baai/")) embedCalls++;
+      return run(model, input);
+    };
+    return { ...made, kv, embedCalls: () => embedCalls };
+  }
+  const status = async (env: Env) => JSON.parse((await call(env, "/api/status")).text);
+
+  test("the first API request after a deploy indexes the knowledge, later ones don't", async () => {
+    const { env, store, kv, embedCalls } = withKv();
+    const before = await status(env); // also triggers the sync (awaited by call())
+    expect(before.upToDate).toBe(false);
+    expect(store.size).toBe(chunks.length);
+    expect(kv.has("index:lock")).toBe(false);
+
+    const after = await status(env);
+    expect(after.upToDate).toBe(true);
+    expect(after.indexed).toBe(after.knowledge);
+
+    const calls = embedCalls();
+    const { syncIndex } = await import("../worker/auto-index");
+    expect(await syncIndex(env)).toBe(false); // fingerprint matches: no embedding
+    expect(embedCalls()).toBe(calls);
+  });
+
+  test("vectors of removed chunks are deleted", async () => {
+    const { env, store, kv } = withKv();
+    store.set("project-retired", { values: [1], metadata: {} });
+    kv.set("index:state", JSON.stringify({ version: "old", ids: ["project-retired", chunks[0].id], indexedAt: "" }));
+    await status(env);
+    expect(store.has("project-retired")).toBe(false);
+    expect(store.has(chunks[0].id)).toBe(true);
+  });
+
+  test("only one isolate reindexes at a time", async () => {
+    const { env, store, kv } = withKv();
+    kv.set("index:lock", "someone-else");
+    const { syncIndex } = await import("../worker/auto-index");
+    expect(await syncIndex(env)).toBe(false);
+    expect(store.size).toBe(0);
+  });
+
+  test("without KV it stays manual and reports not indexed", async () => {
+    const { env, store } = makeEnv();
+    const s = await status(env);
+    expect(s.upToDate).toBe(false);
+    expect(store.size).toBe(0);
   });
 });

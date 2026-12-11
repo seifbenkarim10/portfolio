@@ -2,6 +2,7 @@
 
 import chunks from "../src/knowledge/chunks.json";
 import type { Chunk } from "../src/knowledge/types";
+import { ensureIndexed, indexVersion, readState } from "./auto-index";
 import { handleChat } from "./chat";
 import { embed, reindex } from "./retrieval";
 
@@ -17,13 +18,25 @@ function sameSecret(a: string, b: string): boolean {
 export default {
   async fetch(request, env, ctx): Promise<Response> {
     const { pathname } = new URL(request.url);
+    // After a deploy that changed chunks.json, the first API request re-embeds in the background.
+    if (pathname.startsWith("/api/")) ensureIndexed(env, ctx);
 
     if (pathname === "/api/chat") {
       if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } });
       return handleChat(request, env, ctx);
     }
 
-    // Re-embeds the knowledge base. Run after each deploy that changes src/knowledge/chunks.json:
+    // Public, read-only: whether the vector index matches this deploy's knowledge. The deploy
+    // script polls it; calling it also starts the automatic reindex (above) if one is due.
+    if (pathname === "/api/status") {
+      const [knowledge, state] = await Promise.all([indexVersion(), readState(env).catch(() => null)]);
+      return Response.json(
+        { knowledge, indexed: state?.version ?? null, upToDate: state?.version === knowledge, indexedAt: state?.indexedAt ?? null },
+        { headers: { "Cache-Control": "no-store" } },
+      );
+    }
+
+    // Forces a full re-embed (normally automatic, see worker/auto-index.ts):
     //   curl -X POST https://<site>/api/reindex -H "Authorization: Bearer $INDEX_TOKEN"
     if (pathname === "/api/reindex") {
       if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } });
