@@ -1,0 +1,557 @@
+---
+// Private visitor analytics dashboard. Data comes from /api/stats (worker/stats.ts), which needs
+// the INDEX_TOKEN. The page itself holds no data, so it's safe to serve publicly; it's kept out of
+// search engines and isn't linked from the site.
+import Base from "../layouts/Base.astro";
+import { profile } from "../data/profile";
+---
+
+<Base title={`Visitor analytics · ${profile.name}`} description="Private visitor analytics." noindex>
+  <main class="stats container" id="main">
+    <header class="stats-head">
+      <div>
+        <p class="eyebrow">Private</p>
+        <h1>Visitor analytics</h1>
+        <p class="muted" id="updated"></p>
+      </div>
+      <div class="stats-controls" id="controls" hidden>
+        <div class="range" role="group" aria-label="Period">
+          <button type="button" data-days="1">24 h</button>
+          <button type="button" data-days="7" aria-pressed="true">7 days</button>
+          <button type="button" data-days="30">30 days</button>
+          <button type="button" data-days="90">90 days</button>
+        </div>
+        <button type="button" class="btn btn-ghost small" id="refresh">Refresh</button>
+        <button type="button" class="btn btn-ghost small" id="sign-out">Sign out</button>
+      </div>
+    </header>
+
+    <form class="card sign-in" id="sign-in" hidden>
+      <label>
+        Admin token <span class="muted">(the INDEX_TOKEN secret)</span>
+        <input type="password" id="token" required autocomplete="current-password" />
+      </label>
+      <button class="btn btn-primary" type="submit">Show stats</button>
+    </form>
+
+    <p class="notice" id="message" role="status" aria-live="polite" hidden></p>
+
+    <div id="dashboard" hidden>
+      <section class="tiles" aria-label="Summary" id="tiles"></section>
+
+      <section class="card panel wide">
+        <h2>Visitors per day</h2>
+        <div class="daily" id="daily"></div>
+      </section>
+
+      <div class="panels">
+        <section class="card panel">
+          <h2>Journey</h2>
+          <p class="muted">Share of page views that got to each step.</p>
+          <div id="funnel"></div>
+        </section>
+        <section class="card panel">
+          <h2>Sections reached</h2>
+          <p class="muted">Share of page views where the section was on screen.</p>
+          <div id="sections"></div>
+        </section>
+        <section class="card panel">
+          <h2>How far they scroll</h2>
+          <p class="muted">Share of page views reaching each depth.</p>
+          <div id="scroll"></div>
+        </section>
+        <section class="card panel">
+          <h2>AI assistant</h2>
+          <div id="chat"></div>
+        </section>
+        <section class="card panel wide">
+          <h2>What they click</h2>
+          <div id="clicks"></div>
+        </section>
+        <section class="card panel">
+          <h2>Where they come from</h2>
+          <div id="sources"></div>
+        </section>
+        <section class="card panel">
+          <h2>Countries</h2>
+          <div id="countries"></div>
+        </section>
+        <section class="card panel">
+          <h2>Devices</h2>
+          <div id="devices"></div>
+        </section>
+        <section class="card panel">
+          <h2>Project filters used</h2>
+          <div id="filters"></div>
+        </section>
+      </div>
+
+      <label class="opt-out">
+        <input type="checkbox" id="opt-out" />
+        Don't count my own visits from this browser
+      </label>
+    </div>
+    <p class="tooltip" id="tooltip" role="tooltip" hidden></p>
+  </main>
+
+  <script>
+    import { isOptedOut, setOptOut } from "../scripts/track";
+
+    type Row = Record<string, string | number>;
+    type Stats = {
+      days: number;
+      generatedAt: string;
+      events: Row[];
+      labels: Row[];
+      daily: Row[];
+      sources: Row[];
+      countries: Row[];
+      devices: Row[];
+      engaged: Row[];
+      scroll: Row[];
+    };
+
+    const TOKEN_KEY = "stats-token";
+    const $ = (id: string) => document.getElementById(id)!;
+    const signIn = $("sign-in") as HTMLFormElement;
+    const dashboard = $("dashboard");
+    const controls = $("controls");
+    const message = $("message");
+    const tooltip = $("tooltip");
+    let days = 7;
+
+    const num = (v: unknown) => (typeof v === "number" ? v : Number(v) || 0);
+    const fmt = (n: number) => Math.round(n).toLocaleString();
+    const pct = (part: number, whole: number) => (whole ? `${Math.round((part / whole) * 100)}%` : "–");
+    const duration = (s: number) => (s < 60 ? `${Math.round(s)} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`);
+
+    /** Builds an element; text always goes through textContent, since labels come from visitors. */
+    function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text = ""): HTMLElementTagNameMap[K] {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    function showMessage(text: string) {
+      message.textContent = text;
+      message.hidden = !text;
+    }
+
+    // ---- Building blocks ----------------------------------------------------------
+
+    /** A ranked list of horizontal bars, labeled directly with the count (and share). */
+    function bars(target: HTMLElement, rows: { label: string; value: number; of?: number }[], empty = "No data yet.") {
+      target.replaceChildren();
+      if (!rows.length) {
+        target.append(el("p", "muted", empty));
+        return;
+      }
+      const max = Math.max(...rows.map((r) => r.of ?? r.value), 1);
+      const list = el("ul", "bars");
+      for (const r of rows) {
+        const li = el("li");
+        const head = el("div", "bar-head");
+        head.append(el("span", "bar-label", r.label), el("span", "bar-value", r.of !== undefined ? `${pct(r.value, r.of)} · ${fmt(r.value)}` : fmt(r.value)));
+        const track = el("div", "bar-track");
+        const fill = el("div", "bar-fill");
+        fill.style.width = `${Math.max((r.value / max) * 100, r.value ? 1.5 : 0)}%`;
+        track.append(fill);
+        li.append(head, track);
+        list.append(li);
+      }
+      target.append(list);
+    }
+
+    function tile(label: string, value: string, note = "") {
+      const t = el("div", "card tile");
+      t.append(el("p", "tile-label", label), el("p", "tile-value", value));
+      if (note) t.append(el("p", "tile-note", note));
+      return t;
+    }
+
+    /** Vertical bars per day, one series, with a hover/focus tooltip and a readable label. */
+    function daily(target: HTMLElement, rows: Row[], span: number) {
+      target.replaceChildren();
+      const byDay = new Map(rows.map((r) => [num(r.day), r]));
+      const today = Math.floor(Date.now() / 86_400_000) * 86_400;
+      const points = Array.from({ length: Math.max(span, 1) }, (_, i) => {
+        const day = today - (span - 1 - i) * 86_400;
+        const r = byDay.get(day);
+        return { day, visitors: num(r?.visitors), views: num(r?.views) };
+      });
+      const max = Math.max(...points.map((p) => p.visitors), 1);
+      const chart = el("div", "daily-bars");
+      chart.style.setProperty("--n", String(points.length));
+      for (const p of points) {
+        const date = new Date(p.day * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: "UTC" });
+        const text = `${date}: ${fmt(p.visitors)} visitor${p.visitors === 1 ? "" : "s"}, ${fmt(p.views)} page view${p.views === 1 ? "" : "s"}`;
+        const col = el("button", "daily-col");
+        col.type = "button";
+        col.setAttribute("aria-label", text);
+        const bar = el("span", "daily-bar");
+        bar.style.height = `${(p.visitors / max) * 100}%`;
+        col.append(bar);
+        const show = () => {
+          tooltip.textContent = text;
+          tooltip.hidden = false;
+          const box = col.getBoundingClientRect();
+          tooltip.style.left = `${box.left + box.width / 2 + scrollX}px`;
+          tooltip.style.top = `${box.top + scrollY - 8}px`;
+        };
+        const hide = () => (tooltip.hidden = true);
+        col.addEventListener("mouseenter", show);
+        col.addEventListener("focus", show);
+        col.addEventListener("mouseleave", hide);
+        col.addEventListener("blur", hide);
+        chart.append(col);
+      }
+      const axis = el("div", "daily-axis");
+      const first = new Date(points[0].day * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: "UTC" });
+      axis.append(el("span", "", first), el("span", "", `max ${fmt(max)}`), el("span", "", "today"));
+      target.append(chart, axis);
+    }
+
+    // ---- Render --------------------------------------------------------------------
+
+    function render(s: Stats) {
+      const ev = new Map(s.events.map((r) => [String(r.event), r]));
+      const count = (e: string, key: "n" | "visitors" | "views" = "n") => num(ev.get(e)?.[key]);
+      const labels = (e: string) => s.labels.filter((r) => r.event === e);
+      const views = count("page_view");
+      const viewsOf = (e: string, label: string) => num(s.labels.find((r) => r.event === e && r.label === label)?.views);
+
+      const engaged = s.engaged[0];
+      const avgTime = num(engaged?.views) ? num(engaged?.seconds) / num(engaged?.views) : 0;
+      const sent = viewsOf("contact_submit", "ok");
+
+      $("tiles").replaceChildren(
+        tile("Visitors", fmt(count("page_view", "visitors")), "unique per day"),
+        tile("Page views", fmt(views)),
+        tile("Average time on page", avgTime ? duration(avgTime) : "–", "while the tab was visible"),
+        tile("Opened the assistant", pct(count("chat_open", "views"), views), `${fmt(count("chat_question"))} questions asked`),
+        tile("Messages sent", fmt(sent), `${fmt(count("contact_start", "views"))} started the form`),
+      );
+
+      daily($("daily"), s.daily, s.days);
+
+      bars($("funnel"), [
+        { label: "Opened the page", value: views, of: views },
+        { label: "Reached the projects", value: viewsOf("section_view", "work"), of: views },
+        { label: "Reached contact", value: viewsOf("section_view", "contact"), of: views },
+        { label: "Opened the assistant", value: count("chat_open", "views"), of: views },
+        { label: "Started a message", value: count("contact_start", "views"), of: views },
+        { label: "Sent a message", value: sent, of: views },
+      ]);
+
+      const sectionNames: Record<string, string> = { top: "Hero", services: "Services", work: "Projects", career: "Experience", skills: "Skills", contact: "Contact" };
+      const order = Object.keys(sectionNames);
+      bars(
+        $("sections"),
+        labels("section_view")
+          .sort((a, b) => order.indexOf(String(a.label)) - order.indexOf(String(b.label)))
+          .map((r) => ({ label: sectionNames[String(r.label)] ?? String(r.label), value: num(r.views), of: views })),
+      );
+
+      bars($("scroll"), s.scroll.map((r) => ({ label: `${num(r.depth)}% of the page`, value: num(r.views), of: views })));
+
+      bars($("chat"), [
+        ...labels("chat_open").map((r) => ({ label: `Opened from ${r.label}`, value: num(r.n) })),
+        ...labels("chat_suggestion").map((r) => ({ label: `Suggestion: ${r.label}`, value: num(r.n) })),
+        ...labels("chat_question").map((r) => ({ label: `Question (${r.label})`, value: num(r.n) })),
+        ...(count("chat_limit") ? [{ label: "Hit the daily question limit", value: count("chat_limit") }] : []),
+        ...labels("chat_error").map((r) => ({ label: `Error: ${r.label}`, value: num(r.n) })),
+      ], "Nobody opened the assistant in this period.");
+
+      bars($("clicks"), labels("click").slice(0, 25).map((r) => ({ label: String(r.label), value: num(r.n) })));
+      bars($("sources"), s.sources.map((r) => ({ label: String(r.name || "direct"), value: num(r.n), of: views })));
+
+      let countryName = (code: string) => code;
+      try {
+        const names = new Intl.DisplayNames(undefined, { type: "region" });
+        countryName = (code) => (code && code.length === 2 ? names.of(code.toUpperCase()) ?? code : "Unknown");
+      } catch {}
+      bars($("countries"), s.countries.map((r) => ({ label: countryName(String(r.name)), value: num(r.n), of: views })));
+      bars($("devices"), s.devices.map((r) => ({ label: String(r.name), value: num(r.n), of: views })));
+      bars($("filters"), labels("filter").map((r) => ({ label: String(r.label), value: num(r.n) })), "No filter used in this period.");
+
+      $("updated").textContent = `Updated ${new Date(s.generatedAt).toLocaleString()}`;
+    }
+
+    // ---- Loading -------------------------------------------------------------------
+
+    function token() {
+      return sessionStorage.getItem(TOKEN_KEY) ?? "";
+    }
+
+    function showSignIn(note = "") {
+      signIn.hidden = false;
+      dashboard.hidden = true;
+      controls.hidden = true;
+      showMessage(note);
+      ($("token") as HTMLInputElement).focus();
+    }
+
+    async function load() {
+      if (!token()) return showSignIn();
+      showMessage("Loading…");
+      try {
+        const res = await fetch(`/api/stats?days=${days}`, { headers: { Authorization: `Bearer ${token()}` } });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          sessionStorage.removeItem(TOKEN_KEY);
+          return showSignIn("That token isn't right.");
+        }
+        if (!res.ok) throw new Error(data.error ?? `Error ${res.status}`);
+        signIn.hidden = true;
+        controls.hidden = false;
+        dashboard.hidden = false;
+        showMessage("");
+        render(data as Stats);
+      } catch (err) {
+        showMessage(err instanceof Error ? err.message : "Couldn't load the stats.");
+      }
+    }
+
+    signIn.addEventListener("submit", (e) => {
+      e.preventDefault();
+      // sessionStorage: forgotten when the tab closes.
+      sessionStorage.setItem(TOKEN_KEY, ($("token") as HTMLInputElement).value.trim());
+      load();
+    });
+    $("sign-out").addEventListener("click", () => {
+      sessionStorage.removeItem(TOKEN_KEY);
+      showSignIn();
+    });
+    $("refresh").addEventListener("click", load);
+    document.querySelectorAll<HTMLButtonElement>("[data-days]").forEach((b) =>
+      b.addEventListener("click", () => {
+        days = Number(b.dataset.days);
+        document.querySelectorAll("[data-days]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        load();
+      }),
+    );
+
+    // Your own visits would skew the numbers; this browser stops sending events when checked.
+    const optOut = $("opt-out") as HTMLInputElement;
+    optOut.checked = isOptedOut();
+    optOut.addEventListener("change", () => setOptOut(optOut.checked));
+
+    load();
+  </script>
+</Base>
+
+<style>
+  .stats {
+    padding-block: 40px 80px;
+  }
+  .stats-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stats-head h1 {
+    margin: 0;
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    letter-spacing: -0.02em;
+  }
+  .muted {
+    color: var(--muted);
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+  }
+  .stats-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .range {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px;
+    background: var(--surface);
+  }
+  .range button {
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.875rem;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .range button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-text);
+  }
+  .small {
+    padding: 8px 14px;
+    font-size: 0.875rem;
+  }
+  .sign-in {
+    display: grid;
+    gap: 16px;
+    max-width: 420px;
+    padding: 24px;
+  }
+  .sign-in label {
+    display: grid;
+    gap: 6px;
+    font-weight: 600;
+  }
+  .sign-in input {
+    font: inherit;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .notice {
+    color: var(--muted);
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .tile {
+    padding: 18px 20px;
+  }
+  .tile p {
+    margin: 0;
+  }
+  .tile-label {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .tile-value {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    margin-top: 4px !important;
+  }
+  .tile-note {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .panel {
+    padding: 20px 22px;
+  }
+  .panel h2 {
+    font-size: 1.05rem;
+    margin: 0;
+  }
+  .panel.wide {
+    grid-column: 1 / -1;
+  }
+  .bars {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.875rem;
+  }
+  .bar-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bar-value {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .bar-track {
+    height: 8px;
+    margin-top: 4px;
+    border-radius: 4px;
+    background: var(--bg-alt);
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--accent);
+  }
+  .daily {
+    margin-top: 16px;
+  }
+  .daily-bars {
+    display: grid;
+    grid-template-columns: repeat(var(--n), 1fr);
+    gap: 2px;
+    align-items: end;
+    height: 160px;
+    border-bottom: 1px solid var(--line);
+  }
+  .daily-col {
+    height: 100%;
+    display: flex;
+    align-items: end;
+    border: 0;
+    padding: 0;
+    background: none;
+    cursor: default;
+  }
+  .daily-col:hover,
+  .daily-col:focus-visible {
+    background: var(--bg-alt);
+    outline: none;
+  }
+  .daily-bar {
+    width: 100%;
+    max-width: 40px;
+    margin-inline: auto;
+    border-radius: 4px 4px 0 0;
+    background: var(--accent);
+  }
+  .daily-axis {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin-top: 6px;
+  }
+  .tooltip {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    margin: 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 0.8rem;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .opt-out {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 24px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>

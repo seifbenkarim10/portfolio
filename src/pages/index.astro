@@ -376,7 +376,10 @@ const navLinks = [
   <ChatWidget photo={photo} />
 
   <script>
+    import { startPageTracking, track } from "../scripts/track";
+
     const root = document.documentElement;
+    startPageTracking();
 
     // Theme toggle: remembers an explicit choice, otherwise follows the system.
     document.getElementById("theme-toggle")?.addEventListener("click", () => {
@@ -453,6 +456,7 @@ const navLinks = [
     buttons.forEach((b) =>
       b.addEventListener("click", () => {
         const f = b.dataset.filter;
+        track("filter", f);
         buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
         cards.forEach((c) => {
           c.hidden = f !== "all" && c.dataset.kind !== f;
@@ -483,6 +487,8 @@ const navLinks = [
 
     // Contact form: send in the background; without JS it still posts normally.
     const form = document.getElementById("contact-form") as HTMLFormElement | null;
+    // Started vs. sent shows how many visitors begin a message and give up.
+    form?.addEventListener("focusin", () => track("contact_start"), { once: true });
     form?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const status = form.querySelector<HTMLElement>(".form-status")!;
@@ -499,7 +505,9 @@ const navLinks = [
         if (!res.ok || !data.success) throw new Error();
         form.reset();
         status.textContent = "Thanks! Your message was sent. I'll reply soon.";
+        track("contact_submit", "ok");
       } catch {
+        track("contact_submit", "failed");
         status.textContent = "Sorry, the message couldn't be sent. Please email me directly.";
       } finally {
         button.disabled = false;

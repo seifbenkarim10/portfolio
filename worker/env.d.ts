@@ -3,4 +3,7 @@
 interface Env {
   ANTHROPIC_API_KEY: string;
   INDEX_TOKEN: string;
+  // Visitor analytics dashboard (/stats): reads Analytics Engine through its SQL API.
+  CF_ACCOUNT_ID: string;
+  CF_API_TOKEN: string;
 }

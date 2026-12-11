@@ -85,6 +85,8 @@ const suggestions = [
 </section>
 
 <script>
+  import { track } from "../scripts/track";
+
   type Turn = { role: "user" | "assistant"; content: string };
   type Source = { title: string; url: string };
 
@@ -125,11 +127,15 @@ const suggestions = [
       launcher.focus();
     }
   };
-  launcher.addEventListener("click", () => setOpen(panel.hidden));
+  launcher.addEventListener("click", () => {
+    if (panel.hidden) track("chat_open", "launcher");
+    setOpen(panel.hidden);
+  });
   document.getElementById("chat-close")!.addEventListener("click", () => setOpen(false));
-  document.querySelectorAll("[data-open-chat]").forEach((el) =>
+  document.querySelectorAll<HTMLElement>("[data-open-chat]").forEach((el) =>
     el.addEventListener("click", (e) => {
       e.preventDefault();
+      if (panel.hidden) track("chat_open", el.closest("section")?.id === "top" ? "hero button" : "page button");
       setOpen(true);
     }),
   );
@@ -335,7 +341,10 @@ const suggestions = [
 
   function wireSuggestions() {
     log.querySelectorAll<HTMLButtonElement>("[data-question]").forEach((b) =>
-      b.addEventListener("click", () => ask(b.dataset.question!)),
+      b.addEventListener("click", () => {
+        track("chat_suggestion", b.dataset.question!);
+        ask(b.dataset.question!);
+      }),
     );
   }
   wireSuggestions();

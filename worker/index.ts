@@ -5,6 +5,8 @@ import type { Chunk } from "../src/knowledge/types";
 import { ensureIndexed, indexVersion, readState } from "./auto-index";
 import { handleChat } from "./chat";
 import { embed, reindex } from "./retrieval";
+import { handleStats } from "./stats";
+import { handleTrack } from "./track";
 
 /** Constant-time comparison so the token can't be guessed byte by byte from response timing. */
 function sameSecret(a: string, b: string): boolean {
@@ -46,6 +48,21 @@ export default {
       }
       const indexed = await reindex(env, chunks as Chunk[]);
       return Response.json({ indexed, note: "Vectorize applies upserts asynchronously; allow a few seconds." });
+    }
+
+    // Anonymous visitor analytics, sent by the page (see worker/track.ts).
+    if (pathname === "/api/track") {
+      if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } });
+      return handleTrack(request, env);
+    }
+
+    // Aggregated analytics for the private /stats page; same token as reindex.
+    if (pathname === "/api/stats") {
+      const token = request.headers.get("Authorization")?.replace(/^Bearer /, "") ?? "";
+      if (!env.INDEX_TOKEN || !sameSecret(token, env.INDEX_TOKEN)) {
+        return Response.json({ error: "Unauthorized." }, { status: 401 });
+      }
+      return handleStats(request, env);
     }
 
     // Retrieval inspector for tuning: which chunks rank for a question, with their similarity scores.

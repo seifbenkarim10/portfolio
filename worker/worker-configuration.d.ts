@@ -6,6 +6,8 @@ interface __BaseEnv_Env {
 	VECTORIZE: VectorizeIndex;
 	VISITOR_LIMITER: RateLimit;
 	GLOBAL_LIMITER: RateLimit;
+	TRACK_LIMITER: RateLimit;
+	EVENTS: AnalyticsEngineDataset;
 	AI: Ai;
 	ASSETS: Fetcher;
 }

@@ -48,6 +48,22 @@
 				"limit": 40,
 				"period": 60
 			}
+		},
+		{
+			// Visitor analytics events (/api/track): generous, a visit sends about 10-20.
+			"name": "TRACK_LIMITER",
+			"namespace_id": "4203",
+			"simple": {
+				"limit": 60,
+				"period": 60
+			}
+		}
+	],
+	// Anonymous visitor analytics (worker/track.ts). The dataset is created on the first event.
+	"analytics_engine_datasets": [
+		{
+			"binding": "EVENTS",
+			"dataset": "portfolio_events"
 		}
 	],
 	"observability": {

@@ -557,3 +557,126 @@ describe("automatic reindex", () => {
     expect(store.size).toBe(0);
   });
 });
+
+describe("visitor analytics", () => {
+  type Point = { indexes: string[]; blobs: string[]; doubles: number[] };
+  function withEvents() {
+    const made = makeEnv();
+    const points: Point[] = [];
+    (made.env as any).EVENTS = { writeDataPoint: (p: Point) => points.push(p) };
+    return { ...made, points };
+  }
+  const browser = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148 Safari/604.1";
+  const send = (env: Env, body: unknown, headers: Record<string, string> = {}) =>
+    call(env, "/api/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: "https://site.test", "CF-Connecting-IP": "9.9.9.9", "User-Agent": browser, ...headers },
+      body: typeof body === "string" ? body : JSON.stringify(body),
+    });
+  const pv = "4f1c2b3a-0000-4000-8000-123456789abc";
+
+  test("a page view is stored with source, device and an anonymous visitor hash", async () => {
+    const { env, points } = withEvents();
+    const { res } = await send(env, { e: "page_view", pv, p: "/", ref: "https://www.linkedin.com/feed/", utm: "" });
+    expect(res.status).toBe(204);
+    expect(points.length).toBe(1);
+    const [p] = points;
+    expect(p.indexes).toEqual(["page_view"]);
+    expect(p.blobs[0]).toBe("page_view");
+    expect(p.blobs[2]).toMatch(/^[0-9a-f]{24}$/);
+    expect(p.blobs.join("|")).not.toContain("9.9.9.9");
+    expect(p.blobs[3]).toBe(pv);
+    expect(p.blobs[5]).toBe("mobile");
+    expect(p.blobs[6]).toBe("linkedin");
+  });
+
+  test("labels are cleaned and values bounded", async () => {
+    const { env, points } = withEvents();
+    await send(env, { e: "click", pv, l: "  hero:\n Start   a project " + "x".repeat(200), v: 1e12 });
+    expect(points[0].blobs[1].startsWith("hero: Start a project x")).toBe(true);
+    expect(points[0].blobs[1].length).toBe(80);
+    expect(points[0].doubles[0]).toBe(86_400);
+  });
+
+  test("unknown events, missing page view ids, other origins and bots are not stored", async () => {
+    const { env, points } = withEvents();
+    expect((await send(env, { e: "purchase", pv })).res.status).toBe(400);
+    expect((await send(env, { e: "click", pv: "x" })).res.status).toBe(400);
+    expect((await send(env, "not json")).res.status).toBe(400);
+    expect((await send(env, { e: "click", pv }, { Origin: "https://evil.test" })).res.status).toBe(403);
+    expect((await send(env, { e: "click", pv }, { "User-Agent": "Googlebot/2.1" })).res.status).toBe(204);
+    expect((await call(env, "/api/track")).res.status).toBe(405);
+    expect(points.length).toBe(0);
+  });
+
+  test("works without the dataset binding", async () => {
+    const { env } = makeEnv();
+    expect((await send(env, { e: "page_view", pv })).res.status).toBe(204);
+  });
+
+  test("chat questions are recorded by the Worker, without the question text", async () => {
+    const { env, points } = withEvents();
+    const { res } = await ask(env, [{ role: "user", content: "Tell me about the auth service" }]);
+    expect(res.status).toBe(200);
+    const q = points.find((p) => p.blobs[0] === "chat_question")!;
+    expect(q.blobs[1]).toBe("first · model");
+    expect(JSON.stringify(points)).not.toContain("auth service");
+  });
+
+  test("source, device and label helpers", async () => {
+    const { sourceOf, deviceOf, cleanLabel } = await import("../worker/track");
+    expect(sourceOf("Newsletter", "https://google.com", "site.test")).toBe("newsletter");
+    expect(sourceOf("", "https://www.google.fr/", "site.test")).toBe("google");
+    expect(sourceOf("", "https://site.test/#work", "site.test")).toBe("direct");
+    expect(sourceOf("", "not a url", "site.test")).toBe("direct");
+    expect(sourceOf("", "https://news.ycombinator.com/item", "site.test")).toBe("news.ycombinator.com");
+    expect(deviceOf("Mozilla/5.0 (Windows NT 10.0; Win64; x64)")).toBe("desktop");
+    expect(deviceOf("Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X)")).toBe("tablet");
+    expect(deviceOf("Mozilla/5.0 (Linux; Android 14; Pixel 8) Mobile")).toBe("mobile");
+    expect(cleanLabel(42)).toBe("");
+  });
+
+  test("stats need the token, then query Analytics Engine", async () => {
+    const { env } = makeEnv();
+    expect((await call(env, "/api/stats")).res.status).toBe(401);
+
+    const auth = { headers: { Authorization: "Bearer secret-token" } };
+    expect((await call(env, "/api/stats", auth)).res.status).toBe(503); // secrets not set
+
+    Object.assign(env as any, { CF_ACCOUNT_ID: "acc123", CF_API_TOKEN: "cf-token" });
+    const realFetch = globalThis.fetch;
+    const queries: string[] = [];
+    globalThis.fetch = (async (url: string, init: RequestInit) => {
+      expect(url).toBe("https://api.cloudflare.com/client/v4/accounts/acc123/analytics_engine/sql");
+      expect((init.headers as Record<string, string>).Authorization).toBe("Bearer cf-token");
+      const sql = String(init.body);
+      queries.push(sql);
+      const data = sql.includes("AS event, SUM") && !sql.includes("blob2")
+        ? [{ event: "page_view", n: "12", visitors: "5", views: "12" }]
+        : [];
+      return Response.json({ meta: [], data, rows: data.length });
+    }) as typeof fetch;
+    try {
+      const { res, text } = await call(env, "/api/stats?days=500", auth);
+      expect(res.status).toBe(200);
+      const body = JSON.parse(text);
+      expect(body.days).toBe(90);
+      expect(body.events).toEqual([{ event: "page_view", n: 12, visitors: 5, views: 12 }]);
+      expect(queries.length).toBe(8);
+      for (const q of queries) {
+        expect(q).toContain("FROM portfolio_events WHERE timestamp > NOW() - INTERVAL '90' DAY");
+        expect(q.endsWith("FORMAT JSON")).toBe(true);
+      }
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+
+  test("days are parsed safely", async () => {
+    const { parseDays } = await import("../worker/stats");
+    expect(parseDays(null)).toBe(7);
+    expect(parseDays("30")).toBe(30);
+    expect(parseDays("0")).toBe(1);
+    expect(parseDays("7; DROP TABLE x")).toBe(7);
+  });
+});

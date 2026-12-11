@@ -155,3 +155,46 @@ Workers AI and Vectorize index on your Cloudflare account.
 
 Create a free access key at https://web3forms.com and put it in `WEB3FORMS_ACCESS_KEY` in
 `src/data/profile.ts`. While empty, the contact section shows email and LinkedIn only.
+
+## Visitor analytics (free, no cookies)
+
+The site records what visitors do on the page and shows it on a private dashboard at `/stats`.
+
+What is recorded:
+- page views, with where the visit came from (`utm_source`, referring site, or direct), country and device
+- which sections people actually reach, and how far they scroll (25 / 50 / 75 / 100 %)
+- clicks on links and buttons, labeled by where they are (`hero: Start a project`, `project Job Copilot: GitHub`)
+- project filters, the AI assistant (opened, suggestions clicked, questions, limit reached, errors)
+- the contact form: started vs. sent
+- time on the page while the tab is visible
+
+How it stays private: no cookies and nothing stored in visitors' browsers. A visitor is a daily
+hash of their IP address and browser, so visits can't be linked across days and raw IPs are never
+stored. Questions typed into the assistant are not recorded. Visitors with Global Privacy Control
+or Do Not Track enabled send nothing, and crawlers are ignored. That's why there's no consent banner.
+
+| Part | Where |
+| --- | --- |
+| Events sent from the page | `src/scripts/track.ts` (used by `index.astro` and `ChatWidget.astro`) |
+| Validation and storage in Workers Analytics Engine | `worker/track.ts` (`POST /api/track`) |
+| Chat events, recorded server-side | `worker/chat.ts` |
+| Queries for the dashboard | `worker/stats.ts` (`GET /api/stats`) |
+| Dashboard | `src/pages/stats.astro` |
+
+Data is kept for 3 months. Writes and queries fit in Cloudflare's free plan.
+
+One-time setup for the dashboard (the events themselves need nothing: the dataset is created on the
+first event after deploy):
+
+1. Create an API token: Cloudflare dashboard → My Profile → API Tokens → Create Token → Custom
+   token, with the permission **Account → Account Analytics → Read**.
+2. Add it and your account id (shown by `npx wrangler whoami`) as secrets:
+   ```sh
+   npx wrangler secret put CF_API_TOKEN
+   npx wrangler secret put CF_ACCOUNT_ID
+   ```
+3. Open `https://<your-site>/stats` and sign in with your `INDEX_TOKEN`. Tick "Don't count my
+   own visits from this browser" on each browser you use, so your visits don't skew the numbers.
+
+Nothing is sent from `localhost`. To see where visitors come from when you share a link, add
+`?utm_source=...` to it, for example `https://<your-site>/?utm_source=cv`.

@@ -13,6 +13,7 @@ import { AnswerUnavailable, generate } from "./generate";
 import { SYSTEM_PROMPT, buildMessages, retrievalQuery, type ChatTurn } from "./prompt";
 import { DAILY_QUESTIONS, takeQuestion } from "./quota";
 import { retrieve } from "./retrieval";
+import { recordServerEvent } from "./track";
 
 const FIRST_NAME = profile.name.split(" ")[0];
 
@@ -85,6 +86,7 @@ export async function handleChat(request: Request, env: Env, ctx: ExecutionConte
   // Cached answers cost nothing, so only questions that reach the model count against the daily quota.
   const quota = !hit && kv ? await takeQuestion(kv, ip) : null;
   if (quota && !quota.allowed) {
+    ctx.waitUntil(recordServerEvent(env, request, "chat_limit"));
     return json(
       429,
       `You've reached today's limit of ${DAILY_QUESTIONS} questions. For anything else, email ${FIRST_NAME} at ${profile.email}: happy to talk!`,
@@ -97,6 +99,11 @@ export async function handleChat(request: Request, env: Env, ctx: ExecutionConte
   const encoder = new TextEncoder();
   const send = (event: string, data: unknown) =>
     writer.write(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+
+  // Analytics: which kind of question (opening or follow-up) and whether it came from the cache.
+  // The question text itself is never recorded.
+  const kind = `${history.length === 1 ? "first" : "follow-up"} · ${hit ? "cached" : "model"}`;
+  ctx.waitUntil(recordServerEvent(env, request, "chat_question", kind));
 
   ctx.waitUntil(
     (async () => {
@@ -134,6 +141,7 @@ export async function handleChat(request: Request, env: Env, ctx: ExecutionConte
       } catch (err) {
         if (request.signal.aborted) return; // the visitor closed the chat; nothing to report
         console.error("chat failed", err);
+        await recordServerEvent(env, request, "chat_error", err instanceof AnswerUnavailable ? err.message : "error");
         const message =
           err instanceof AnswerUnavailable
             ? err.message === "busy"
