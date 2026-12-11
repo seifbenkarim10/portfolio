@@ -5,9 +5,20 @@
   "scripts": {
     "dev": "bun --bun astro dev",
     "build": "bun --bun astro build",
-    "preview": "bun --bun astro preview"
+    "preview": "bun --bun astro preview",
+    "knowledge": "bun scripts/build-knowledge.ts",
+    "test": "bun test",
+    "typecheck": "bun node_modules/typescript/bin/tsc -p worker",
+    "dev:worker": "bun run build && wrangler dev",
+    "deploy": "bun run build && wrangler deploy",
+    "cf-typegen": "wrangler types worker/worker-configuration.d.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "astro": "^7.5.0"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "wrangler": "^4.172.1"
   }
 }

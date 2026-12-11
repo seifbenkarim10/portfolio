@@ -1,0 +1,325 @@
+---
+import { profile } from "../data/profile";
+
+interface Props {
+  photo?: string;
+}
+const { photo } = Astro.props;
+const first = profile.name.split(" ")[0];
+
+const suggestions = [
+  `What has ${first} built with AI?`,
+  `Is ${first} available for freelance work?`,
+  `How does the Auth Service handle logout?`,
+  `Which databases does ${first} know well?`,
+];
+---
+
+<button
+  class="chat-launcher"
+  id="chat-launcher"
+  type="button"
+  aria-controls="chat-panel"
+  aria-expanded="false"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"></path>
+    <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path>
+  </svg>
+  <span>Ask my AI</span>
+</button>
+
+<section class="chat-panel" id="chat-panel" role="dialog" aria-labelledby="chat-title" hidden>
+  <header class="chat-head">
+    {photo ? <img src={`/${photo}`} alt="" width="40" height="40" /> : <span class="chat-head-mark" aria-hidden="true">AI</span>}
+    <div>
+      <h2 id="chat-title">Ask about {first}</h2>
+      <p><span class="dot" aria-hidden="true"></span>AI assistant · answers from this site &amp; GitHub</p>
+    </div>
+    <button class="icon-btn chat-reset" type="button" id="chat-reset" aria-label="Start a new conversation" title="New conversation">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+    </button>
+    <button class="icon-btn" type="button" id="chat-close" aria-label="Close chat">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </button>
+  </header>
+
+  <div class="chat-log" id="chat-log" aria-live="polite">
+    <div class="msg msg-bot">
+      <div class="bubble">
+        <p>
+          Hi! I'm an AI assistant that answers from {first}'s portfolio and open-source projects. Ask about
+          experience, projects, skills or freelance availability.
+        </p>
+      </div>
+    </div>
+    <div class="chat-suggestions" id="chat-suggestions">
+      {suggestions.map((s) => <button type="button" class="chip" data-question={s}>{s}</button>)}
+    </div>
+  </div>
+
+  <form class="chat-form" id="chat-form">
+    <label class="sr-only" for="chat-input">Your question</label>
+    <textarea
+      id="chat-input"
+      rows="1"
+      maxlength="600"
+      placeholder="Ask about projects, skills, availability…"
+      autocomplete="off"
+      required></textarea>
+    <button class="chat-send" type="submit" aria-label="Send question">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </button>
+  </form>
+  <details class="chat-how">
+    <summary>How it works · AI can make mistakes</summary>
+    <ol>
+      <li>The site and my GitHub READMEs are split into chunks and embedded with <strong>bge-m3</strong> (multilingual) on Workers AI.</li>
+      <li>Vectors live in <strong>Cloudflare Vectorize</strong>; your question is embedded and the closest chunks are retrieved.</li>
+      <li><strong>Claude</strong> answers from those excerpts only, streamed back to you with sources.</li>
+    </ol>
+  </details>
+</section>
+
+<script>
+  type Turn = { role: "user" | "assistant"; content: string };
+  type Source = { title: string; url: string };
+
+  const STORE = "chat-history-v1";
+  const launcher = document.getElementById("chat-launcher") as HTMLButtonElement;
+  const panel = document.getElementById("chat-panel") as HTMLElement;
+  const log = document.getElementById("chat-log") as HTMLElement;
+  const form = document.getElementById("chat-form") as HTMLFormElement;
+  const input = document.getElementById("chat-input") as HTMLTextAreaElement;
+  const sendBtn = form.querySelector<HTMLButtonElement>(".chat-send")!;
+  const suggestions = document.getElementById("chat-suggestions") as HTMLElement;
+  const greeting = log.innerHTML;
+
+  let history: Turn[] = [];
+  let busy = false;
+
+  // ---- Open / close -------------------------------------------------------------
+  const setOpen = (open: boolean) => {
+    panel.hidden = !open;
+    launcher.setAttribute("aria-expanded", String(open));
+    document.documentElement.classList.toggle("chat-open", open);
+    if (open) {
+      input.focus();
+      log.scrollTop = log.scrollHeight;
+    } else {
+      launcher.focus();
+    }
+  };
+  launcher.addEventListener("click", () => setOpen(panel.hidden));
+  document.getElementById("chat-close")!.addEventListener("click", () => setOpen(false));
+  document.querySelectorAll("[data-open-chat]").forEach((el) =>
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      setOpen(true);
+    }),
+  );
+  panel.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") setOpen(false);
+  });
+
+  // ---- Safe, minimal Markdown: bold, code, links, bullet and numbered lists --------
+  const escapeHtml = (s: string) =>
+    s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+  const inline = (s: string) =>
+    escapeHtml(s)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+      .replace(/(^|[\s(])(https?:\/\/[^\s<)]+[^\s<).,;:!?])/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+  function renderMarkdown(src: string): string {
+    const out: string[] = [];
+    let list: { tag: "ul" | "ol"; items: string[] } | null = null;
+    let para: string[] = [];
+    const flushPara = () => {
+      if (para.length) out.push(`<p>${para.map(inline).join("<br>")}</p>`);
+      para = [];
+    };
+    const flushList = () => {
+      if (list) out.push(`<${list.tag}>${list.items.map((i) => `<li>${inline(i)}</li>`).join("")}</${list.tag}>`);
+      list = null;
+    };
+    for (const raw of src.split("\n")) {
+      const line = raw.trimEnd();
+      const bullet = line.match(/^\s*[-*•]\s+(.*)$/);
+      const numbered = line.match(/^\s*\d+[.)]\s+(.*)$/);
+      if (bullet || numbered) {
+        flushPara();
+        const tag = bullet ? "ul" : "ol";
+        if (!list || list.tag !== tag) {
+          flushList();
+          list = { tag, items: [] };
+        }
+        list.items.push((bullet ?? numbered)![1]);
+      } else if (!line.trim()) {
+        flushPara();
+        flushList();
+      } else {
+        flushList();
+        para.push(line.replace(/^#+\s*/, ""));
+      }
+    }
+    flushPara();
+    flushList();
+    return out.join("");
+  }
+
+  // ---- Rendering ------------------------------------------------------------------
+  function addMessage(role: Turn["role"], text = "") {
+    const msg = document.createElement("div");
+    msg.className = `msg ${role === "user" ? "msg-user" : "msg-bot"}`;
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    if (role === "user") bubble.textContent = text;
+    else bubble.innerHTML = text ? renderMarkdown(text) : '<span class="typing" aria-label="Thinking"><i></i><i></i><i></i></span>';
+    msg.append(bubble);
+    log.append(msg);
+    log.scrollTop = log.scrollHeight;
+    return { msg, bubble };
+  }
+
+  function addSources(msg: HTMLElement, sources: Source[]) {
+    if (!sources.length) return;
+    const wrap = document.createElement("div");
+    wrap.className = "sources";
+    wrap.innerHTML = `<span>Sources</span>`;
+    for (const s of sources.slice(0, 4)) {
+      const a = document.createElement("a");
+      a.href = s.url;
+      a.textContent = s.title.replace(/^(Project|Experience): /, "").replace(/ README: .*/, " (GitHub)");
+      if (!s.url.startsWith(location.origin)) {
+        a.target = "_blank";
+        a.rel = "noopener";
+      }
+      wrap.append(a);
+    }
+    msg.append(wrap);
+  }
+
+  const save = () => {
+    try {
+      sessionStorage.setItem(STORE, JSON.stringify(history));
+    } catch {}
+  };
+
+  function restore() {
+    try {
+      history = JSON.parse(sessionStorage.getItem(STORE) ?? "[]");
+    } catch {
+      history = [];
+    }
+    if (!history.length) return;
+    suggestions.hidden = true;
+    for (const t of history) addMessage(t.role, t.content);
+  }
+
+  document.getElementById("chat-reset")!.addEventListener("click", () => {
+    if (busy) return;
+    history = [];
+    save();
+    log.innerHTML = greeting;
+    wireSuggestions();
+    input.focus();
+  });
+
+  // ---- Talking to /api/chat (server-sent events over fetch) -------------------------
+  async function ask(question: string) {
+    if (busy || !question.trim()) return;
+    busy = true;
+    sendBtn.disabled = true;
+    log.querySelector("#chat-suggestions")?.remove();
+    addMessage("user", question);
+    history.push({ role: "user", content: question.trim() });
+    const { msg, bubble } = addMessage("assistant");
+    log.setAttribute("aria-busy", "true"); // announce the finished answer, not every streamed word
+
+    let answer = "";
+    let sources: Source[] = [];
+    let frame = 0;
+    const paint = () => {
+      frame = 0;
+      bubble.innerHTML = renderMarkdown(answer);
+      log.scrollTop = log.scrollHeight;
+    };
+
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history }),
+      });
+      if (!res.ok || !res.body) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error ?? "The assistant is unavailable right now.");
+      }
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buffer = "";
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += value;
+        let sep;
+        while ((sep = buffer.indexOf("\n\n")) !== -1) {
+          const raw = buffer.slice(0, sep);
+          buffer = buffer.slice(sep + 2);
+          const event = raw.match(/^event: (.*)$/m)?.[1];
+          const data = JSON.parse(raw.match(/^data: (.*)$/m)?.[1] ?? "null");
+          if (event === "sources") sources = data;
+          else if (event === "delta") {
+            answer += data.text;
+            frame ||= requestAnimationFrame(paint);
+          } else if (event === "error") throw new Error(data.message);
+        }
+      }
+      if (!answer) throw new Error("No answer came back. Please try again.");
+      cancelAnimationFrame(frame);
+      paint();
+      addSources(msg, sources);
+      history.push({ role: "assistant", content: answer });
+    } catch (err) {
+      cancelAnimationFrame(frame);
+      history.pop(); // keep the conversation valid: drop the unanswered question
+      msg.classList.add("msg-error");
+      bubble.textContent =
+        err instanceof Error && err.message !== "Failed to fetch"
+          ? err.message
+          : "Couldn't reach the assistant. Check your connection and try again.";
+    } finally {
+      save();
+      log.setAttribute("aria-busy", "false");
+      busy = false;
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const q = input.value;
+    input.value = "";
+    input.style.height = "";
+    ask(q);
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      form.requestSubmit();
+    }
+  });
+  input.addEventListener("input", () => {
+    input.style.height = "";
+    input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
+  });
+
+  function wireSuggestions() {
+    log.querySelectorAll<HTMLButtonElement>("[data-question]").forEach((b) =>
+      b.addEventListener("click", () => ask(b.dataset.question!)),
+    );
+  }
+  wireSuggestions();
+  restore();
+</script>
