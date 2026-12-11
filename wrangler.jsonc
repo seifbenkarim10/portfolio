@@ -1,29 +1,63 @@
 // Cloudflare Worker: serves the static site from dist/ and runs the AI assistant API.
 // Setup and deploy steps are in README.md ("AI assistant").
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "seif-portfolio",
-  "main": "worker/index.ts",
-  "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"],
-  "assets": {
-    "directory": "./dist",
-    "binding": "ASSETS",
-    // Only API routes reach the Worker; every other path is served as a static file.
-    "run_worker_first": ["/api/*"],
-    "not_found_handling": "404-page"
-  },
-  // Workers AI: creates the embeddings (multilingual bge-m3, 1024 dimensions).
-  "ai": { "binding": "AI" },
-  // Vector database holding the embedded knowledge chunks.
-  // Create once: npx wrangler vectorize create portfolio-knowledge --dimensions=1024 --metric=cosine
-  // "remote": true lets `wrangler dev` query the real index (Vectorize has no local simulator).
-  "vectorize": [{ "binding": "VECTORIZE", "index_name": "portfolio-knowledge", "remote": true }],
-  // Abuse protection: per-visitor and site-wide request limits (period must be 10 or 60 seconds).
-  "ratelimits": [
-    { "name": "VISITOR_LIMITER", "namespace_id": "4201", "simple": { "limit": 6, "period": 60 } },
-    { "name": "GLOBAL_LIMITER", "namespace_id": "4202", "simple": { "limit": 40, "period": 60 } }
-  ],
-  "observability": { "enabled": true }
-  // Secrets (not in this file): ANTHROPIC_API_KEY, INDEX_TOKEN. Set with `npx wrangler secret put`.
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "seif-portfolio",
+	"main": "worker/index.ts",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		// Only API routes reach the Worker; every other path is served as a static file.
+		"run_worker_first": [
+			"/api/*"
+		],
+		"not_found_handling": "404-page"
+	},
+	// Workers AI: creates the embeddings (multilingual bge-m3, 1024 dimensions).
+	"ai": {
+		"binding": "AI"
+	},
+	// Vector database holding the embedded knowledge chunks.
+	// Create once: npx wrangler vectorize create portfolio-knowledge --dimensions=1024 --metric=cosine
+	// "remote": true lets `wrangler dev` query the real index (Vectorize has no local simulator).
+	"vectorize": [
+		{
+			"binding": "VECTORIZE",
+			"index_name": "portfolio-knowledge",
+			"remote": true
+		}
+	],
+	// Abuse protection: per-visitor and site-wide request limits (period must be 10 or 60 seconds).
+	"ratelimits": [
+		{
+			"name": "VISITOR_LIMITER",
+			"namespace_id": "4201",
+			"simple": {
+				"limit": 6,
+				"period": 60
+			}
+		},
+		{
+			"name": "GLOBAL_LIMITER",
+			"namespace_id": "4202",
+			"simple": {
+				"limit": 40,
+				"period": 60
+			}
+		}
+	],
+	"observability": {
+		"enabled": true
+	},
+	"kv_namespaces": [
+		{
+			"binding": "ANSWER_CACHE",
+			"id": "50e7e118a3d441a090ee5a1e7775f83e"
+		}
+	]
+	// Secrets (not in this file): ANTHROPIC_API_KEY, INDEX_TOKEN. Set with `npx wrangler secret put`.
 }

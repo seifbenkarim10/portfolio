@@ -10,7 +10,7 @@ by a Cloudflare Worker, which also runs the assistant's API.
 bun install
 bun run dev       # http://localhost:4321 (site only; the chat shows "unavailable")
 bun run build     # static site in dist/
-bun run test      # Worker tests (no Cloudflare or Anthropic account needed)
+bun run test      # Worker tests (no Cloudflare account needed)
 bun run typecheck # type-check the Worker
 ```
 
@@ -35,7 +35,7 @@ src/data/profile.ts ─┐                     visitor ──► /api/chat (Work
 GitHub READMEs ──────┴► chunks.json                       │ rate limits (per visitor + site-wide)
                            │ /api/reindex                 │ embed question ── Workers AI bge-m3
                            ▼                              │ top-6 similar chunks ── Vectorize
-             Workers AI bge-m3 embeddings                 │ Claude Opus 5.5 answers from the chunks
+             Workers AI bge-m3 embeddings                 │ gpt-oss-120b (Workers AI) answers
                            ▼                              ▼
                 Vectorize index ◄──────────── streamed answer + sources (server-sent events)
 ```
@@ -46,28 +46,54 @@ GitHub READMEs ──────┴► chunks.json                       │ ra
 | Embeddings, vector search, indexing | `worker/retrieval.ts` |
 | System prompt and context assembly | `worker/prompt.ts` |
 | Chat endpoint: validation, rate limits, streaming | `worker/chat.ts` |
+| Answering model (Workers AI or Claude), one interface | `worker/generate.ts`, `src/data/assistant.ts` |
+| Per-visitor daily question quota | `worker/quota.ts` |
 | Answer cache for repeated opening questions | `worker/answer-cache.ts` |
-| Routing, protected reindex endpoint | `worker/index.ts` |
+| Routing, protected reindex and retrieval-debug endpoints | `worker/index.ts` |
 | Chat widget (UI, streaming, safe Markdown) | `src/components/ChatWidget.astro` |
 | End-to-end tests with mocked services | `tests/worker.test.ts` |
 
 Embeddings use `bge-m3`, which is multilingual, so questions in French or Arabic still find English
-content. If Claude's safety filter declines an answer, the API retries on a fallback model in the
-same call (`fallbacks: "default"`).
+content. The owner's name is removed from the search query: it appears in nearly every question
+and otherwise pulls the generic profile chunks to the top. Results are diversified so one long
+README can't fill all the slots (at most 2 chunks per source).
+
+### Answering model
+
+Answers come from `gpt-oss-120b`, an open-weight OpenAI model run by Cloudflare Workers AI. It
+costs nothing within the free allowance of 10,000 neurons per day, which is about 80 questions,
+and resets at 00:00 UTC. Once it's used up, the chat asks visitors to come back later or email you.
+
+To switch to Claude (better answers, paid per token), set `ASSISTANT_PROVIDER = "claude"` in
+`src/data/assistant.ts`, add the key with `npx wrangler secret put ANTHROPIC_API_KEY`, and
+redeploy. If Claude's safety filter declines an answer, the API retries on a fallback model in
+the same call (`fallbacks: "default"`). Set a monthly spend limit for the key's workspace in the
+Claude Console: that is the hard cap on your bill.
+
+To see what retrieval returns for a question:
+
+```sh
+curl -G https://<your-site>/api/debug/retrieve --data-urlencode "q=What has he built with AI?" \
+  -H "Authorization: Bearer <INDEX_TOKEN>"
+```
 
 ### Cost and abuse protection
 
-- Embeddings, Vectorize and KV fit in Cloudflare's free tier.
+- Embeddings, answers, Vectorize and KV all fit in Cloudflare's free tier.
 - **Answer cache:** the first question of a conversation (often one of the suggested questions) is
-  answered by Claude once, stored in Workers KV for 7 days, and served free and instantly to the
-  next visitor who asks it, whatever the case, spacing or punctuation. Follow-up questions always go to Claude.
+  answered once, stored in Workers KV for 7 days, and served free and instantly to the
+  next visitor who asks it, whatever the case, spacing or punctuation. Follow-up questions always go to the model.
   Editing the site's content changes the cache key, so visitors never get answers from old content.
   The response header `X-Answer-Cache` shows `HIT`, `MISS` or `BYPASS`.
-- Claude Opus 5.5 costs $4 / $20 per million input/output tokens: roughly $0.01–0.02 per question.
-- Each visitor gets 6 questions per minute and the whole site 40 per minute (`ratelimits` in
-  `wrangler.jsonc`). Requests from other websites are refused.
-- **Set a monthly spend limit** for the API key's workspace in the Anthropic Console
-  (Settings → Limits). That is the hard cap on your bill.
+- **Per visitor:** 5 questions per day (`DAILY_QUESTIONS` in `worker/quota.ts`; cached answers
+  don't count; resets at 00:00 UTC) and at most 6 per minute. Visitors are identified by a daily hash
+  of their IP address; raw IPs are never stored. The chat shows how many questions are left.
+- **Per answer:** at most 1,500 output tokens and the last 6 conversation turns (`worker/chat.ts`),
+  which keeps each question small (with Claude: at most about $0.06, usually under $0.02).
+- **Site-wide:** 40 questions per minute (`ratelimits` in `wrangler.jsonc`). Requests from other
+  websites are refused.
+- When the free allowance (or, with Claude, the spend limit) runs out, the chat tells visitors to
+  email you instead.
 
 ## Deploy (Cloudflare Workers, free plan)
 
@@ -76,7 +102,6 @@ One-time setup:
 ```sh
 npx wrangler login
 npx wrangler vectorize create portfolio-knowledge --dimensions=1024 --metric=cosine
-npx wrangler secret put ANTHROPIC_API_KEY   # from https://console.anthropic.com → API keys
 npx wrangler secret put INDEX_TOKEN         # any long random string; protects /api/reindex
 npx wrangler kv namespace create ANSWER_CACHE --binding ANSWER_CACHE --update-config   # answer cache
 ```
@@ -110,11 +135,11 @@ vectors with `npx wrangler vectorize delete-vectors portfolio-knowledge --ids <i
 
 ### Try the assistant locally
 
-Put the two secrets in a `.dev.vars` file (git-ignored):
+Put the secrets in a `.dev.vars` file (git-ignored):
 
 ```
-ANTHROPIC_API_KEY=...
 INDEX_TOKEN=...
+# ANTHROPIC_API_KEY=...   only when ASSISTANT_PROVIDER is "claude"
 ```
 
 Then `bun run dev:worker` serves the built site and the API at http://localhost:8787, using the real

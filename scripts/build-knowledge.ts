@@ -19,7 +19,7 @@ import {
 } from "../src/data/profile";
 import type { Chunk } from "../src/knowledge/types";
 
-const SITE = "https://seif-ben-karim.pages.dev";
+const SITE = "https://seif-portfolio.seifbenkarim10.workers.dev";
 const MAX_CHARS = 1800;
 const chunks: Chunk[] = [];
 

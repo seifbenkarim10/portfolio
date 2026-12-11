@@ -11,5 +11,5 @@
     "resolveJsonModule": true,
     "isolatedModules": true
   },
-  "include": ["./**/*.ts", "../src/knowledge/types.ts", "../src/data/profile.ts"]
+  "include": ["./**/*.ts", "../src/knowledge/types.ts", "../src/data/profile.ts", "../src/data/assistant.ts"]
 }

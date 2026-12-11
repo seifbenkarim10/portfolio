@@ -1,11 +1,13 @@
 ---
 import { profile } from "../data/profile";
+import { ASSISTANT_PROVIDER, MODELS } from "../data/assistant";
 
 interface Props {
   photo?: string;
 }
 const { photo } = Astro.props;
 const first = profile.name.split(" ")[0];
+const model = MODELS[ASSISTANT_PROVIDER].label;
 
 const suggestions = [
   `What has ${first} built with AI?`,
@@ -58,6 +60,7 @@ const suggestions = [
     </div>
   </div>
 
+  <p class="chat-quota" id="chat-quota" hidden></p>
   <form class="chat-form" id="chat-form">
     <label class="sr-only" for="chat-input">Your question</label>
     <textarea
@@ -76,7 +79,7 @@ const suggestions = [
     <ol>
       <li>The site and my GitHub READMEs are split into chunks and embedded with <strong>bge-m3</strong> (multilingual) on Workers AI.</li>
       <li>Vectors live in <strong>Cloudflare Vectorize</strong>; your question is embedded and the closest chunks are retrieved.</li>
-      <li><strong>Claude</strong> answers from those excerpts only, streamed back to you with sources.</li>
+      <li><strong>{model}</strong> answers from those excerpts only, streamed back to you with sources.</li>
     </ol>
   </details>
 </section>
@@ -94,6 +97,18 @@ const suggestions = [
   const sendBtn = form.querySelector<HTMLButtonElement>(".chat-send")!;
   const suggestions = document.getElementById("chat-suggestions") as HTMLElement;
   const greeting = log.innerHTML;
+  const quotaNote = document.getElementById("chat-quota") as HTMLElement;
+
+  /** Shows the visitor's remaining questions for today, when the server reports it. */
+  function showQuota(res: Response) {
+    const left = res.headers.get("X-Questions-Remaining");
+    if (left === null) return;
+    const n = Number(left);
+    quotaNote.hidden = false;
+    quotaNote.classList.toggle("is-out", n === 0);
+    quotaNote.textContent =
+      n === 0 ? "No questions left today. Come back tomorrow!" : `${n} question${n === 1 ? "" : "s"} left today`;
+  }
 
   let history: Turn[] = [];
   let busy = false;
@@ -132,6 +147,8 @@ const suggestions = [
       .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
       .replace(/(^|[\s(])(https?:\/\/[^\s<)]+[^\s<).,;:!?])/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
   function renderMarkdown(src: string): string {
+    // Some models add citation markers such as 【3†L1-L4】; they mean nothing to visitors.
+    src = src.replace(/【[^】]*】?/g, "");
     const out: string[] = [];
     let list: { tag: "ul" | "ol"; items: string[] } | null = null;
     let para: string[] = [];
@@ -252,6 +269,7 @@ const suggestions = [
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: history }),
       });
+      showQuota(res);
       if (!res.ok || !res.body) {
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error ?? "The assistant is unavailable right now.");

@@ -1,4 +1,4 @@
-// POST /api/chat: validate -> rate-limit -> retrieve -> stream Claude's answer as server-sent events.
+// POST /api/chat: validate -> rate-limit -> cache / quota -> retrieve -> stream the answer as server-sent events.
 //
 // Events sent to the browser:
 //   sources  [{ title, url }]   the excerpts the answer is grounded in
@@ -6,20 +6,22 @@
 //   done     {}                 the answer is complete
 //   error    { message }        something went wrong; message is safe to show
 
-import Anthropic from "@anthropic-ai/sdk";
-import { SYSTEM_PROMPT, buildMessages, retrievalQuery, type ChatTurn } from "./prompt";
-import { retrieve } from "./retrieval";
-import { cacheKey, getCached, putCached } from "./answer-cache";
+import { ASSISTANT_PROVIDER, MODELS, type Provider } from "../src/data/assistant";
 import { profile } from "../src/data/profile";
+import { cacheKey, getCached, putCached } from "./answer-cache";
+import { AnswerUnavailable, generate } from "./generate";
+import { SYSTEM_PROMPT, buildMessages, retrievalQuery, type ChatTurn } from "./prompt";
+import { DAILY_QUESTIONS, takeQuestion } from "./quota";
+import { retrieve } from "./retrieval";
 
 const FIRST_NAME = profile.name.split(" ")[0];
 
-const MODEL = "claude-opus-5-5";
-const MAX_TURNS = 10; // conversation turns kept (user + assistant)
+const MAX_TURNS = 6; // conversation turns sent to the model (user + assistant): bounds input tokens
 const MAX_QUESTION_CHARS = 600;
-const MAX_ANSWER_CHARS = 4000;
+const MAX_ANSWER_CHARS = 3000;
 
-const json = (status: number, message: string) => Response.json({ error: message }, { status });
+const json = (status: number, message: string, headers?: HeadersInit) =>
+  Response.json({ error: message }, { status, headers });
 
 /** Accepts only a well-formed, bounded conversation that ends with the visitor's question. */
 export function parseHistory(body: unknown): ChatTurn[] | string {
@@ -38,7 +40,7 @@ export function parseHistory(body: unknown): ChatTurn[] | string {
     const limit = t.role === "user" ? MAX_QUESTION_CHARS : MAX_ANSWER_CHARS;
     if (t.content.length > limit) return `Messages are limited to ${MAX_QUESTION_CHARS} characters.`;
   }
-  // The API needs the conversation to start with the user; drop a leading assistant greeting.
+  // Models need the conversation to start with the user; drop a leading assistant greeting.
   while (turns.length && turns[0].role !== "user") turns.shift();
   if (!turns.length || turns[turns.length - 1].role !== "user") return "The last message must be a question.";
   return turns.map((t) => ({ role: t.role, content: t.content.trim() }));
@@ -67,13 +69,28 @@ export async function handleChat(request: Request, env: Env, ctx: ExecutionConte
   const history = parseHistory(body);
   if (typeof history === "string") return json(400, history);
 
-  // Opening questions are often the same ones (the suggested questions, "is Seif available?"):
-  // serve a stored answer when there is one. Follow-ups depend on the conversation, so they always go to Claude.
-  // ANSWER_CACHE is optional: without the KV binding, the chat simply works uncached.
+  // src/data/assistant.ts picks the model; an ASSISTANT_PROVIDER variable can override it (used by tests).
+  const provider: Provider = (env as { ASSISTANT_PROVIDER?: Provider }).ASSISTANT_PROVIDER ?? ASSISTANT_PROVIDER;
+  const modelId = MODELS[provider].id;
+
+  // The KV namespace holds both the answer cache and the daily quotas (different key prefixes).
+  // It's optional: without the binding, the chat works uncached and without daily quotas.
+  // Opening questions are often the same ones, so a stored answer is served when there is one;
+  // follow-ups depend on the conversation, so they always go to the model.
   const kv = (env as { ANSWER_CACHE?: KVNamespace }).ANSWER_CACHE;
   const cache = history.length === 1 ? kv : undefined;
-  const key = cache ? await cacheKey(MODEL, history[0].content) : "";
+  const key = cache ? await cacheKey(modelId, history[0].content) : "";
   const hit = cache ? await getCached(cache, key) : null;
+
+  // Cached answers cost nothing, so only questions that reach the model count against the daily quota.
+  const quota = !hit && kv ? await takeQuestion(kv, ip) : null;
+  if (quota && !quota.allowed) {
+    return json(
+      429,
+      `You've reached today's limit of ${DAILY_QUESTIONS} questions. For anything else, email ${FIRST_NAME} at ${profile.email}: happy to talk!`,
+      { "X-Questions-Remaining": "0" },
+    );
+  }
 
   const { readable, writable } = new TransformStream<Uint8Array>();
   const writer = writable.getWriter();
@@ -95,40 +112,22 @@ export async function handleChat(request: Request, env: Env, ctx: ExecutionConte
         const sources = [...new Map(context.map((c) => [c.url, { title: c.title, url: c.url }])).values()];
         await send("sources", sources);
 
-        const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
-        const stream = client.beta.messages.stream(
-          {
-            model: MODEL,
-            // Answers are a few sentences; this bounds cost if someone tries to force a long one.
-            max_tokens: 4000,
-            // Chat Q&A over provided context: low effort keeps answers fast without losing quality.
-            output_config: { effort: "low" },
-            // If a safety classifier declines, the API retries on a fallback model within the same call.
-            betas: ["server-side-fallback-2026-07-01"],
-            fallbacks: "default",
-            system: SYSTEM_PROMPT,
-            messages: buildMessages(history, context),
-          },
-          { signal: request.signal },
-        );
+        const answer = generate(provider, env, SYSTEM_PROMPT, buildMessages(history, context), request.signal);
+        let text = "";
+        for await (const piece of answer.text) {
+          text += piece;
+          await send("delta", { text: piece });
+        }
+        const stop = await answer.stop();
+        if (!text.trim() && stop === "end") throw new Error("empty answer");
 
-        let answer = "";
-        for await (const event of stream) {
-          if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
-            answer += event.delta.text;
-            await send("delta", { text: event.delta.text });
-          }
-        }
-        const final = await stream.finalMessage();
         // Store only complete, normal answers; never refusals or truncated ones.
-        if (cache && final.stop_reason === "end_turn" && answer.trim()) {
-          await putCached(cache, key, { answer, sources });
-        }
-        if (final.stop_reason === "refusal") {
+        if (cache && stop === "end") await putCached(cache, key, { answer: text, sources });
+        if (stop === "refusal") {
           await send("delta", {
             text: `\n\nI can't help with that one. For anything about ${FIRST_NAME}'s work, just ask, or reach out directly.`,
           });
-        } else if (final.stop_reason === "max_tokens") {
+        } else if (stop === "length") {
           await send("delta", { text: " …" });
         }
         await send("done", {});
@@ -136,8 +135,10 @@ export async function handleChat(request: Request, env: Env, ctx: ExecutionConte
         if (request.signal.aborted) return; // the visitor closed the chat; nothing to report
         console.error("chat failed", err);
         const message =
-          err instanceof Anthropic.RateLimitError
-            ? "The assistant is busy right now. Please try again in a minute."
+          err instanceof AnswerUnavailable
+            ? err.message === "busy"
+              ? "The assistant is busy right now. Please try again in a minute."
+              : `The assistant is resting for now. Please try again later, or email ${FIRST_NAME} directly at ${profile.email}.`
             : `Sorry, something went wrong. Please try again, or email ${FIRST_NAME} at ${profile.email}.`;
         await send("error", { message }).catch(() => {});
       } finally {
@@ -146,12 +147,13 @@ export async function handleChat(request: Request, env: Env, ctx: ExecutionConte
     })(),
   );
 
-  return new Response(readable, {
-    headers: {
-      "Content-Type": "text/event-stream; charset=utf-8",
-      "Cache-Control": "no-store",
-      "X-Answer-Cache": cache ? (hit ? "HIT" : "MISS") : "BYPASS",
-      "X-Content-Type-Options": "nosniff",
-    },
+  const headers = new Headers({
+    "Content-Type": "text/event-stream; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Answer-Cache": cache ? (hit ? "HIT" : "MISS") : "BYPASS",
+    "X-Content-Type-Options": "nosniff",
   });
+  // Only when the count is known: a cached answer doesn't read the visitor's counter.
+  if (quota) headers.set("X-Questions-Remaining", String(quota.remaining));
+  return new Response(readable, { headers });
 }

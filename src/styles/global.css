@@ -1494,3 +1494,12 @@ footer a:hover {
     clip: rect(0 0 0 0);
   }
 }
+.chat-quota {
+  padding: 0.4rem 0.9rem 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-align: end;
+}
+.chat-quota.is-out {
+  color: #b45309;
+}

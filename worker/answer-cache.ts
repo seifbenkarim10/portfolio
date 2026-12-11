@@ -27,10 +27,14 @@ export function normalizeQuestion(q: string): string {
     .trim();
 }
 
-let version: Promise<string> | undefined;
-/** Changes whenever the model, the prompt or the knowledge base changes. */
+const versions = new Map<string, Promise<string>>();
+/** Changes whenever the model, the prompt or the knowledge base changes. Computed once per model. */
 export function knowledgeVersion(model: string): Promise<string> {
-  version ??= sha256(`${model}\n${SYSTEM_PROMPT}\n${JSON.stringify(chunks)}`).then((h) => h.slice(0, 16));
+  let version = versions.get(model);
+  if (!version) {
+    version = sha256(`${model}\n${SYSTEM_PROMPT}\n${JSON.stringify(chunks)}`).then((h) => h.slice(0, 16));
+    versions.set(model, version);
+  }
   return version;
 }
 

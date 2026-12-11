@@ -20,6 +20,30 @@ function fakeEmbed(text: string): number[] {
   return v.map((x) => x / n);
 }
 
+// Fake gpt-oss-120b on Workers AI: streams server-sent events like the real binding.
+let aiMode: "openai" | "legacy" | "length" | "fail" = "openai";
+let lastAiRequest: any;
+function fakeLlmStream(): ReadableStream<Uint8Array> {
+  const pieces = ["Seif built ", "**Job Copilot**", ", a RAG service."];
+  const lines =
+    aiMode === "legacy"
+      ? pieces.map((p) => `data: ${JSON.stringify({ response: p })}`)
+      : [
+          `data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: "The excerpts mention Job Copilot." } }] })}`,
+          ...pieces.map((p) => `data: ${JSON.stringify({ choices: [{ delta: { content: p } }] })}`),
+          `data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: aiMode === "length" ? "length" : "stop" }] })}`,
+        ];
+  const body = [...lines, "data: [DONE]"].join("\n\n") + "\n\n";
+  // Split mid-line to check that the parser buffers partial lines.
+  const bytes = new TextEncoder().encode(body);
+  return new ReadableStream({
+    start(c) {
+      for (let i = 0; i < bytes.length; i += 37) c.enqueue(bytes.slice(i, i + 37));
+      c.close();
+    },
+  });
+}
+
 function makeEnv() {
   const store = new Map<string, { values: number[]; metadata: Record<string, string> }>();
   const limiterCalls: string[] = [];
@@ -27,7 +51,14 @@ function makeEnv() {
     store,
     limiterCalls,
     env: {
-      AI: { run: async (_model: string, { text }: { text: string[] }) => ({ data: text.map(fakeEmbed) }) },
+      AI: {
+        run: async (model: string, input: any) => {
+          if (model.startsWith("@cf/baai/")) return { data: input.text.map(fakeEmbed) };
+          lastAiRequest = { model, input };
+          if (aiMode === "fail") throw new Error("4006: you have used up your daily free allocation");
+          return fakeLlmStream();
+        },
+      },
       VECTORIZE: {
         upsert: async (vs: { id: string; values: number[]; metadata: Record<string, string> }[]) => {
           for (const v of vs) store.set(v.id, v);
@@ -44,6 +75,7 @@ function makeEnv() {
       GLOBAL_LIMITER: { limit: async () => ({ success: true }) },
       ASSETS: { fetch: async () => new Response("static") },
       ANTHROPIC_API_KEY: "test-key",
+      ASSISTANT_PROVIDER: "claude", // these tests exercise the Claude path; see "gpt-oss-120b" below
       INDEX_TOKEN: "secret-token",
     } as unknown as Env,
   };
@@ -58,7 +90,7 @@ function makeCtx() {
 
 let server: ReturnType<typeof Bun.serve>;
 let lastRequest: any;
-let mode: "ok" | "refusal" | "error" = "ok";
+let mode: "ok" | "refusal" | "error" | "spend-limit" = "ok";
 let apiCalls = 0;
 
 const sse = (events: [string, unknown][]) =>
@@ -72,6 +104,7 @@ beforeAll(async () => {
     async fetch(req) {
       apiCalls++;
       lastRequest = { url: req.url, headers: Object.fromEntries(req.headers), body: await req.json() };
+      if (mode === "spend-limit") return Response.json({ type: "error", error: { type: "invalid_request_error", message: "You have reached your specified workspace API usage limits." } }, { status: 400 });
       if (mode === "error") return Response.json({ type: "error", error: { type: "api_error", message: "boom" } }, { status: 500 });
       const stop = mode === "refusal" ? "refusal" : "end_turn";
       const text = mode === "refusal" ? "" : "Seif built **Job Copilot**, a RAG service.";
@@ -184,6 +217,7 @@ describe("worker", () => {
     expect(b.stream).toBe(true);
     expect(b.fallbacks).toBe("default");
     expect(b.output_config).toEqual({ effort: "low" });
+    expect(b.max_tokens).toBe(1500);
     expect(b.thinking).toBeUndefined();
     expect(b.system).toContain("portfolio website");
     const last = b.messages.at(-1);
@@ -249,7 +283,7 @@ describe("answer cache", () => {
     const first = await ask(env, [{ role: "user", content: "What has Seif built with AI?" }]);
     expect(first.res.headers.get("X-Answer-Cache")).toBe("MISS");
     expect(apiCalls).toBe(before + 1);
-    expect(kv.size).toBe(1);
+    expect([...kv.keys()].filter((k) => k.startsWith("answer:")).length).toBe(1);
 
     // Same question, different case, spacing and punctuation: no Claude call.
     const second = await ask(env, [{ role: "user", content: "  what has SEIF built with AI ?? " }]);
@@ -277,7 +311,7 @@ describe("answer cache", () => {
     const { env, kv } = withKv();
     mode = "refusal";
     await ask(env, [{ role: "user", content: "odd question" }]);
-    expect(kv.size).toBe(0);
+    expect([...kv.keys()].filter((k) => k.startsWith("answer:")).length).toBe(0);
     mode = "ok";
   });
 
@@ -288,5 +322,170 @@ describe("answer cache", () => {
     const res = await ask(env, [{ role: "user", content: "Is Seif available for freelance work?" }]);
     expect(res.res.headers.get("X-Answer-Cache")).toBe("MISS");
     expect(answerOf(res.text)).not.toBe("old");
+  });
+});
+
+describe("daily question quota", () => {
+  function withKv() {
+    const made = makeEnv();
+    const kv = new Map<string, string>();
+    (made.env as any).ANSWER_CACHE = {
+      get: async (k: string, type?: string) => (kv.has(k) ? (type === "json" ? JSON.parse(kv.get(k)!) : kv.get(k)) : null),
+      put: async (k: string, v: string) => void kv.set(k, v),
+    };
+    return { ...made, kv };
+  }
+  // Follow-up shape so the answer cache never applies: every question goes to Claude.
+  const followUp = (q: string) => [
+    { role: "user", content: "hi" },
+    { role: "assistant", content: "Hello!" },
+    { role: "user", content: q },
+  ];
+
+  test("5 questions per visitor per day, then a friendly 429; other visitors unaffected", async () => {
+    const { env, kv } = withKv();
+    mode = "ok";
+    const remaining: (string | null)[] = [];
+    for (let i = 1; i <= 5; i++) {
+      const r = await ask(env, followUp(`question ${i}`));
+      expect(r.res.status).toBe(200);
+      remaining.push(r.res.headers.get("X-Questions-Remaining"));
+    }
+    expect(remaining).toEqual(["4", "3", "2", "1", "0"]);
+
+    const before = apiCalls;
+    const sixth = await ask(env, followUp("question 6"));
+    expect(sixth.res.status).toBe(429);
+    expect(JSON.parse(sixth.text).error).toContain("today's limit of 5 questions");
+    expect(sixth.res.headers.get("X-Questions-Remaining")).toBe("0");
+    expect(apiCalls).toBe(before); // no Claude call once the quota is used up
+
+    // Raw IPs are never stored.
+    expect([...kv.keys()].some((k) => k.includes("1.2.3.4"))).toBe(false);
+
+    const other = await ask(env, followUp("from another visitor"), { "CF-Connecting-IP": "5.6.7.8" });
+    expect(other.res.status).toBe(200);
+    expect(other.res.headers.get("X-Questions-Remaining")).toBe("4");
+  });
+
+  test("cached answers don't use up the quota", async () => {
+    const { env } = withKv();
+    mode = "ok";
+    const first = await ask(env, [{ role: "user", content: "Is Seif available for freelance work?" }]);
+    expect(first.res.headers.get("X-Questions-Remaining")).toBe("4");
+    for (let i = 0; i < 6; i++) {
+      const hit = await ask(env, [{ role: "user", content: "is seif available for freelance work" }]);
+      expect(hit.res.status).toBe(200);
+      expect(hit.res.headers.get("X-Answer-Cache")).toBe("HIT");
+      expect(hit.res.headers.get("X-Questions-Remaining")).toBeNull();
+    }
+    const next = await ask(env, followUp("another"));
+    expect(next.res.headers.get("X-Questions-Remaining")).toBe("3");
+  });
+
+  test("reaching the Anthropic spend limit shows a calm message with the email", async () => {
+    const { env } = withKv();
+    mode = "spend-limit";
+    const evs = events((await ask(env, followUp("anything"))).text);
+    const err = evs.find((e) => e.event === "error");
+    expect(err!.data.message).toContain("resting");
+    expect(err!.data.message).toContain("@");
+    mode = "ok";
+  });
+});
+
+describe("gpt-oss-120b on Workers AI", () => {
+  function aiEnv() {
+    const made = makeEnv();
+    delete (made.env as any).ASSISTANT_PROVIDER; // use the default from src/data/assistant.ts
+    return made;
+  }
+  const answerOf = (text: string) => events(text).filter((e) => e.event === "delta").map((e) => e.data.text).join("");
+
+  test("it is the default provider, and streams the answer without the reasoning", async () => {
+    const { env } = aiEnv();
+    await call(env, "/api/reindex", { method: "POST", headers: { Authorization: "Bearer secret-token" } });
+    aiMode = "openai";
+    const claudeCalls = apiCalls;
+    const { text } = await ask(env, [{ role: "user", content: "Tell me about the Job Copilot RAG project" }]);
+    const evs = events(text);
+    expect(evs[0].event).toBe("sources");
+    expect(answerOf(text)).toBe("Seif built **Job Copilot**, a RAG service.");
+    expect(answerOf(text)).not.toContain("excerpts mention");
+    expect(evs.at(-1)!.event).toBe("done");
+    expect(apiCalls).toBe(claudeCalls); // Anthropic is never called
+
+    expect(lastAiRequest.model).toBe("@cf/openai/gpt-oss-120b");
+    expect(lastAiRequest.input.stream).toBe(true);
+    expect(lastAiRequest.input.reasoning_effort).toBe("low");
+    expect(lastAiRequest.input.max_tokens).toBe(1500);
+    const msgs = lastAiRequest.input.messages;
+    expect(msgs[0].role).toBe("system");
+    expect(msgs[0].content).toContain("portfolio website");
+    expect(msgs.at(-1).content).toContain("<context>");
+    expect(msgs.at(-1).content).toContain("Job Copilot");
+  });
+
+  test("also understands the legacy Workers AI stream format", async () => {
+    const { env } = aiEnv();
+    aiMode = "legacy";
+    expect(answerOf((await ask(env, [{ role: "user", content: "hello" }])).text)).toBe(
+      "Seif built **Job Copilot**, a RAG service.",
+    );
+    aiMode = "openai";
+  });
+
+  test("a truncated answer ends with an ellipsis and is not cached", async () => {
+    const { env } = aiEnv();
+    const kv = new Map<string, string>();
+    (env as any).ANSWER_CACHE = {
+      get: async (k: string, t?: string) => (kv.has(k) ? (t === "json" ? JSON.parse(kv.get(k)!) : kv.get(k)) : null),
+      put: async (k: string, v: string) => void kv.set(k, v),
+    };
+    aiMode = "length";
+    const { text } = await ask(env, [{ role: "user", content: "long question" }]);
+    expect(answerOf(text).endsWith(" …")).toBe(true);
+    expect([...kv.keys()].filter((k) => k.startsWith("answer:")).length).toBe(0);
+    aiMode = "openai";
+  });
+
+  test("when the daily free allowance is used up, visitors get a calm message", async () => {
+    const { env } = aiEnv();
+    aiMode = "fail";
+    const err = events((await ask(env, [{ role: "user", content: "hi" }])).text).find((e) => e.event === "error");
+    expect(err!.data.message).toContain("resting");
+    expect(err!.data.message).not.toContain("4006");
+    aiMode = "openai";
+  });
+
+  test("switching models gives the answer cache a new key space", async () => {
+    const { cacheKey } = await import("../worker/answer-cache");
+    expect(await cacheKey("@cf/openai/gpt-oss-120b", "Hi")).not.toBe(await cacheKey("claude-opus-5-5", "Hi"));
+  });
+});
+
+describe("retrieval diversity", () => {
+  test("at most 2 sections per README, while site entries each count as their own source", async () => {
+    const { diversify } = await import("../worker/retrieval");
+    const ranked = [
+      { id: "readme-job-copilot-0" }, { id: "readme-job-copilot-1" }, { id: "readme-job-copilot-2" },
+      { id: "readme-job-copilot-3" }, { id: "project-ai-chatbot" }, { id: "project-legacy-migration" },
+      { id: "project-jira" }, { id: "readme-auth-service-0" }, { id: "skills" },
+    ];
+    expect(diversify(ranked, 6).map((c) => c.id)).toEqual([
+      "readme-job-copilot-0", "readme-job-copilot-1",
+      "project-ai-chatbot", "project-legacy-migration", "project-jira", "readme-auth-service-0",
+    ]);
+  });
+});
+
+describe("search query", () => {
+  test("drops the owner's name (it dominates embeddings) but keeps everything else", async () => {
+    const { retrievalQuery } = await import("../worker/prompt");
+    const q = (content: string) => retrievalQuery([{ role: "user", content }]);
+    expect(q("What has Seif built with AI?")).toBe("What has built with AI?");
+    expect(q("What are Seif’s skills?")).toBe("What are skills?");
+    expect(q("Benchmark results?")).toBe("Benchmark results?");
+    expect(q("Seif")).toBe("Seif"); // nothing left: fall back to the original
   });
 });

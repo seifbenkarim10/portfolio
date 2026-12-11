@@ -2,67 +2,67 @@
   {
     "id": "profile",
     "title": "About Seif Ben Karim",
-    "url": "https://seif-ben-karim.pages.dev/#top",
+    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#top",
     "text": "Seif Ben Karim is a Software Engineer: Backend, AI & Full-Stack, based in Tunis, Tunisia. Open to freelance projects.\nI build backend systems, AI features and websites that hold up in production.\nSoftware engineer at a telecom software company in Tunis, working on NestJS microservices, MongoDB performance and RAG-based AI. On the side, I design and ship websites and online shops for small businesses, from first sketch to live deployment.\nContact: email seifbenkarim10@gmail.com; LinkedIn https://www.linkedin.com/in/seif-ben-karim-b169a6215; GitHub https://github.com/seifbenkarim10."
   },
   {
     "id": "services",
     "title": "Freelance services",
-    "url": "https://seif-ben-karim.pages.dev/#services",
+    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#services",
     "text": "Freelance services offered by Seif Ben Karim, for small businesses:\n- Online shops: Stores with a product catalog, cart, cash-on-delivery checkout, stock tracking and order emails. Prices and stock are checked on the server, so the checkout can't be tampered with.\n- Showcase & service websites: A catalog to browse or a list of services, with an enquiry or quote-request form that lands straight in your inbox.\n- Backend & AI integrations: REST APIs, microservices, automation and AI assistants (RAG chatbots, natural-language search) for products that already exist.\nIncluded in every website:\n- French, English and Arabic, with right-to-left layout\n- Mobile-first, fast pages\n- Admin back office with two-factor sign-in\n- Forms protected against bots and spam\n- Analytics only with visitor consent\n- Hosting on Cloudflare's global network"
   },
   {
     "id": "project-trilingual-e-commerce-boutique",
     "title": "Project: Trilingual e-commerce boutique",
-    "url": "https://seif-ben-karim.pages.dev/#work",
+    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#work",
     "text": "Project \"Trilingual e-commerce boutique\" (Freelance project; Artisan wellness brand, Tunisia · Live in production).\nOnline store for a brand selling handmade stone bracelets, scents, home creations and workshops.\n- French, English and Arabic storefront with full right-to-left support\n- Cash-on-delivery checkout: prices, delivery fees and stock computed in the database\n- Guided quizzes that recommend products to each visitor\n- Admin back office secured by TOTP two-factor authentication and row-level security\n- Transactional order emails, consent-gated analytics, Cloudflare edge hosting\nTech stack: React 19, TanStack Start, TypeScript, Tailwind, Supabase, Cloudflare Workers."
   },
   {
     "id": "project-small-business-website-starter",
     "title": "Project: Small-business website starter",
-    "url": "https://seif-ben-karim.pages.dev/#work",
+    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#work",
     "text": "Project \"Small-business website starter\" (Freelance project; Reusable product for my freelance clients).\nOne codebase that becomes an online shop, a showcase catalog or a services site, configured per client.\n- Three site types from a single configuration file: shop, showcase, services\n- Per-client content, theme and section variants without touching the code\n- Automated tests, type checks and database tests run in CI on every pull request\n- Bot protection (Turnstile + per-IP rate limiting) on every public form\nTech stack: TypeScript, PostgreSQL, pgTAP, Vitest, GitHub Actions, Cloudflare."
   },
   {
     "id": "project-end-to-end-testing-proof-of-concept",
     "title": "Project: End-to-end testing proof of concept",
-    "url": "https://seif-ben-karim.pages.dev/#work",
+    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#work",
     "text": "Project \"End-to-end testing proof of concept\" (Professional project; Unified-modules SaaS platform · Roam Smart).\nProof of concept introducing Playwright to test the company's SaaS platform end to end.\n- Automated key user journeys across the platform's modules in a real browser\n- Evaluated Playwright as the team's end-to-end testing framework\nTech stack: Playwright, TypeScript."
   },
   {
     "id": "project-ai-chatbot-natural-language-query-service",
     "title": "Project: AI chatbot & natural-language query service",
-    "url": "https://seif-ben-karim.pages.dev/#work",
+    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#work",
     "text": "Project \"AI chatbot & natural-language query service\" (Professional project; Roam Smart).\nMicroservice that answers questions with RAG and turns plain-English requests into database queries.\n- Retrieval-augmented generation with LangChain, the OpenAI API and the Qdrant vector database\n- Generates MongoDB aggregation pipelines from user prompts with GPT-4o\n- Event-driven integration with the rest of the platform through Kafka\nTech stack: NestJS, LangChain, OpenAI GPT-4o, Qdrant, MongoDB, Kafka, Python."
   },
   {
     "id": "project-legacy-migration-proof-of-concept",
     "title": "Project: Legacy migration proof of concept",
-    "url": "https://seif-ben-karim.pages.dev/#work",
+    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#work",
     "text": "Project \"Legacy migration proof of concept\" (Professional project; Roam Smart).\nProof of concept moving a legacy Spring Boot module to NestJS microservices, cutting response time from 15–20 s to 3.5 s.\n- Rewrote a complex Spring Boot module as NestJS microservices with REST APIs\n- Optimized MongoDB aggregation pipelines: response time down from 15–20 s to 3.5 s\nTech stack: Node.js, NestJS, Spring Boot, MongoDB."
   },
   {
     "id": "project-jira-style-project-management-app",
     "title": "Project: Jira-style project management app",
-    "url": "https://seif-ben-karim.pages.dev/#work",
+    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#work",
     "text": "Project \"Jira-style project management app\" (Professional project; Private internal platform · Roam Smart).\nIn-house project and issue tracker, similar to Jira, used by the company's teams.\n- Developed features across the Next.js frontend and NestJS backend, with MongoDB\n- Maintained the app in production: bug fixes, improvements and support\nTech stack: Next.js, NestJS, TypeScript, MongoDB."
   },
   {
     "id": "project-ir-21-roaming-data-automation",
     "title": "Project: IR.21 roaming data automation",
-    "url": "https://seif-ben-karim.pages.dev/#work",
+    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#work",
     "text": "Project \"IR.21 roaming data automation\" (Professional project; Roam Smart).\nAutomatic conversion of operators' IR.21 roaming data into the XML format the automation pipeline expects.\n- Extracts operator data from IR.21 documents\n- Generates the correct XML so downstream automation runs without manual input\nTech stack: TypeScript, MongoDB, XML, IR.21."
   },
   {
     "id": "project-application-monitoring-agent",
     "title": "Project: Application monitoring agent",
-    "url": "https://seif-ben-karim.pages.dev/#work",
+    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#work",
     "text": "Project \"Application monitoring agent\" (Academic project; VERMEG · Final-year engineering project).\nService that watches application logs, CPU and memory, and raises alerts in real time.\n- Spring Boot monitoring service with real-time alerting through Zabbix and Kafka\n- Angular dashboard for live system visualization; services containerized with Docker\nTech stack: Spring Boot, Kafka, Zabbix, Angular, Docker."
   },
   {
     "id": "project-smart-contract-service",
     "title": "Project: Smart contract service",
-    "url": "https://seif-ben-karim.pages.dev/#work",
+    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#work",
     "text": "Project \"Smart contract service\" (Professional project; Roam Smart).\nContract management platform with milestone-based workflows and digital signing.\n- Node.js and React application with milestone workflows and DocuSign e-signatures\nTech stack: Node.js, React, MongoDB, REST APIs, DocuSign."
   },
   {
@@ -86,31 +86,31 @@
   {
     "id": "experience-roam-smart-roaming-solutions-software-engineer",
     "title": "Experience: Software Engineer at Roam Smart (Roaming Solutions)",
-    "url": "https://seif-ben-karim.pages.dev/#career",
+    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#career",
     "text": "Software Engineer at Roam Smart (Roaming Solutions), Tunis, Sep 2024 – Present.\n- Designed and built an AI chatbot microservice with a RAG architecture (OpenAI API, LangChain, Qdrant)\n- Developed backend microservices and REST APIs in NestJS and TypeScript, plus Python scripts for data processing\n- Led a proof of concept migrating a legacy Spring Boot module to NestJS microservices, cutting response time from 15–20 s to 3.5 s\n- Optimized MongoDB aggregation pipelines to improve query performance and response times\n- Developed and maintained the company's private Jira-style project management app (Next.js, NestJS, MongoDB)\n- Automated the conversion of IR.21 operator data into the XML required by the automation pipeline\n- Built a Playwright proof of concept for end-to-end testing of the company's SaaS platform\n- Worked in an Agile team: code reviews, sprint planning and technical discussions"
   },
   {
     "id": "experience-self-employed-freelance-web-developer",
     "title": "Experience: Freelance Web Developer at Self-employed",
-    "url": "https://seif-ben-karim.pages.dev/#career",
+    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#career",
     "text": "Freelance Web Developer at Self-employed, Remote, Ongoing.\n- Build and run production websites and online shops for small businesses\n- Handle the whole project: design, development, security, hosting and maintenance"
   },
   {
     "id": "experience-vermeg-software-engineering-intern-final-year-project",
     "title": "Experience: Software Engineering Intern (final-year project) at VERMEG",
-    "url": "https://seif-ben-karim.pages.dev/#career",
+    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#career",
     "text": "Software Engineering Intern (final-year project) at VERMEG, Tunis, Jan 2024 – Jul 2024.\n- Built an application monitoring agent with Spring Boot, Kafka and Zabbix, with an Angular dashboard"
   },
   {
     "id": "skills",
     "title": "Skills",
-    "url": "https://seif-ben-karim.pages.dev/#skills",
+    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#skills",
     "text": "Technical skills of Seif Ben Karim:\n- Backend: Node.js, NestJS, TypeScript, Python, Java / Spring Boot, REST APIs, Microservices, Kafka, Bull queues\n- AI / LLM: OpenAI API, LangChain, RAG, Prompt engineering, Qdrant, Ollama\n- Databases: MongoDB (advanced aggregations), PostgreSQL, MySQL, Oracle, SQL, Redis, Meilisearch\n- Frontend: React, Next.js, Angular, TanStack Start, Tailwind CSS\n- Testing: Playwright, Cypress, Selenium, Vitest\n- Tools & cloud: Docker, Git / GitHub, Jenkins, Cloudflare, Supabase, Jira, Agile / Scrum"
   },
   {
     "id": "education-languages",
     "title": "Education and languages",
-    "url": "https://seif-ben-karim.pages.dev/#career",
+    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#career",
     "text": "Education:\n- Engineering Degree, Software Engineering, ESPRIT (2019 – 2024)\n- Baccalauréat, Lycée Carthage Byrsa (2019)\nSpoken languages:\n- Arabic: Native\n- French: Fluent\n- English: Proficient"
   },
   {

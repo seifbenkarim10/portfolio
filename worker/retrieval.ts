@@ -18,11 +18,33 @@ export async function embed(env: Env, texts: string[]): Promise<number[][]> {
   return vectors;
 }
 
-/** Finds the chunks closest in meaning to the query. */
-export async function retrieve(env: Env, query: string, topK = 6): Promise<Retrieved[]> {
+/** README sections ("readme-job-copilot-3") share one source; every site entry is its own source. */
+const sourceOf = (id: string) => (id.startsWith("readme-") ? id.replace(/-\d+$/, "") : id);
+
+/**
+ * Keeps the best `k` chunks, at most `perSource` sections from the same README, so one long README
+ * can't crowd out the site's own project and experience entries. Input must be sorted by score.
+ */
+export function diversify<T extends { id: string }>(ranked: T[], k = 6, perSource = 2): T[] {
+  const picked: T[] = [];
+  const counts = new Map<string, number>();
+  for (const c of ranked) {
+    const source = sourceOf(c.id);
+    const n = counts.get(source) ?? 0;
+    if (n >= perSource) continue;
+    counts.set(source, n + 1);
+    picked.push(c);
+    if (picked.length === k) break;
+  }
+  return picked;
+}
+
+/** Finds the chunks closest in meaning to the query, from a variety of sources. */
+export async function retrieve(env: Env, query: string, k = 6): Promise<Retrieved[]> {
   const [vector] = await embed(env, [query]);
-  const { matches } = await env.VECTORIZE.query(vector, { topK, returnMetadata: "all" });
-  return matches
+  // Over-fetch, then diversify. topK is capped at 50 when returning metadata.
+  const { matches } = await env.VECTORIZE.query(vector, { topK: k * 2, returnMetadata: "all" });
+  const ranked = matches
     .filter((m) => m.metadata)
     .map((m) => ({
       id: m.id,
@@ -31,6 +53,7 @@ export async function retrieve(env: Env, query: string, topK = 6): Promise<Retri
       url: String(m.metadata!.url),
       text: String(m.metadata!.text),
     }));
+  return diversify(ranked, k);
 }
 
 /** Embeds every chunk and upserts it into the index. Ids are stable, so re-running updates in place. */
