@@ -1,0 +1,73 @@
+---
+// Served by Cloudflare for any unknown path ("not_found_handling": "404-page" in wrangler.jsonc).
+import Base from "../layouts/Base.astro";
+import { profile } from "../data/profile";
+
+const initials = profile.name
+  .split(" ")
+  .map((w) => w[0])
+  .slice(0, 2)
+  .join("");
+---
+
+<Base title={`Page not found · ${profile.name}`} description="This page doesn't exist." noindex>
+  <main class="not-found" id="main">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="container inner">
+      <a class="brand" href="/" aria-label={`${profile.name}, home`}>
+        <span class="brand-mark" aria-hidden="true">{initials}</span>
+        <span class="brand-name">{profile.name}</span>
+      </a>
+      <p class="code" aria-hidden="true">404</p>
+      <h1>This page doesn't exist</h1>
+      <p class="lead">
+        The link may be old or mistyped. Everything is on the home page: my services, projects and
+        how to reach me.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/">Back to home <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="/#work">See my work</a>
+        <a class="btn btn-ghost" href="/#contact">Contact me</a>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .not-found {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    align-items: center;
+    overflow: hidden;
+  }
+  .inner {
+    position: relative;
+    padding-block: 64px;
+  }
+  .code {
+    margin: 48px 0 0;
+    font-size: clamp(5rem, 18vw, 9rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: var(--accent);
+  }
+  h1 {
+    margin: 12px 0 0;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    letter-spacing: -0.02em;
+  }
+  .lead {
+    max-width: 52ch;
+    color: var(--muted);
+    margin: 12px 0 0;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+</style>

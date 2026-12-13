@@ -1,0 +1,47 @@
+---
+// Sticky header shared by every public page. Links point at home-page sections ("/#work"), so they
+// work from the case-study pages too; on the home page they only scroll.
+import Icon from "./Icon.astro";
+import { profile } from "../data/profile";
+
+interface Props {
+  /** True on the home page: the brand scrolls to the top instead of navigating. */
+  home?: boolean;
+}
+const { home = false } = Astro.props;
+
+const initials = profile.name
+  .split(" ")
+  .map((w) => w[0])
+  .slice(0, 2)
+  .join("");
+
+const navLinks = [
+  { href: "/#work", label: "Work" },
+  { href: "/#career", label: "Experience" },
+  { href: "/#skills", label: "Skills" },
+  { href: "/#services", label: "For businesses" },
+];
+---
+
+<header class="site-header" id="site-header">
+  <div class="container">
+    <a class="brand" href={home ? "#top" : "/"} aria-label={home ? `${profile.name}, back to top` : `${profile.name}, home`}>
+      <span class="brand-mark" aria-hidden="true">{initials}</span>
+      <span class="brand-name">{profile.name}</span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      {navLinks.map((l) => <a class="nav-link" href={l.href}>{l.label}</a>)}
+    </nav>
+    <div class="header-actions">
+      <a class="btn btn-primary nav-cta" href="/#contact">Contact</a>
+      <button class="icon-btn" type="button" id="theme-toggle" aria-label="Switch color theme">
+        <Icon name="sun" class="icon-sun" />
+        <Icon name="moon" class="icon-moon" />
+      </button>
+      <button class="icon-btn menu-toggle" type="button" id="menu-toggle" aria-label="Open menu" aria-controls="site-nav" aria-expanded="false">
+        <Icon name="menu" />
+      </button>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,34 @@
+---
+// Architecture diagram drawn with HTML and CSS: themable (light/dark), readable by screen readers
+// as an ordered list, and laid out left to right on wide screens, top to bottom on phones.
+import type { Diagram } from "../data/case-studies";
+
+interface Props {
+  diagram: Diagram;
+}
+const { diagram } = Astro.props;
+---
+
+<figure class="diagram">
+  <figcaption class="diagram-head">
+    <strong>{diagram.title}</strong>
+    <span>{diagram.caption}</span>
+  </figcaption>
+  <ol class="diagram-flow" style={`--stages: ${diagram.stages.length}`}>
+    {
+      diagram.stages.map((stage) => (
+        <li class="diagram-stage">
+          <span class="diagram-stage-title">{stage.title}</span>
+          <ul class="diagram-nodes">
+            {stage.nodes.map((n) => (
+              <li class="diagram-node">
+                <strong>{n.label}</strong>
+                {n.detail && <span>{n.detail}</span>}
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))
+    }
+  </ol>
+</figure>

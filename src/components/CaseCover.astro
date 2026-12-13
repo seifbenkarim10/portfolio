@@ -1,0 +1,52 @@
+---
+// The visual at the top of a case-study card: a real screenshot, a before/after comparison of
+// measured values, or the actual pipeline as a row of steps. Never a mock interface.
+import type { Cover } from "../data/case-studies";
+
+interface Props {
+  cover: Cover;
+  /** Load eagerly (first card above the fold on the case-study page). */
+  eager?: boolean;
+}
+const { cover, eager = false } = Astro.props;
+const max = cover.type === "bars" ? Math.max(...cover.items.map((i) => i.seconds)) : 0;
+---
+
+<div class:list={["cover", `cover-${cover.type}`]}>
+  {
+    cover.type === "image" && (
+      <img
+        src={cover.src}
+        alt={cover.alt}
+        width={cover.width}
+        height={cover.height}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+      />
+    )
+  }
+  {
+    cover.type === "bars" && (
+      <dl class="bars">
+        {cover.items.map((i) => (
+          <div class="bar-row">
+            <dt>{i.label}</dt>
+            <dd>
+              <span class="bar" style={`--w: ${((i.seconds / max) * 100).toFixed(1)}%`} />
+              <span class="bar-value">{i.value}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+  {
+    cover.type === "flow" && (
+      <ol class="flow">
+        {cover.steps.map((s) => (
+          <li>{s}</li>
+        ))}
+      </ol>
+    )
+  }
+</div>

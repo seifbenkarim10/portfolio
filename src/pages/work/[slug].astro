@@ -1,0 +1,271 @@
+---
+// One page per case study (src/data/case-studies.ts), built at build time.
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import Base from "../../layouts/Base.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import ChatWidget from "../../components/ChatWidget.astro";
+import Diagram from "../../components/Diagram.astro";
+import CaseCover from "../../components/CaseCover.astro";
+import Icon from "../../components/Icon.astro";
+import { profile } from "../../data/profile";
+import { caseStudies, type CaseStudy } from "../../data/case-studies";
+
+export function getStaticPaths() {
+  return caseStudies.map((c) => ({ params: { slug: c.slug }, props: { c } }));
+}
+
+const { c } = Astro.props as { c: CaseStudy };
+const photo = ["photo.webp", "photo.jpg", "photo.jpeg", "photo.png"].find((n) =>
+  existsSync(join(process.cwd(), "public", n)),
+);
+const others = caseStudies.filter((o) => o.slug !== c.slug);
+const site = Astro.site?.href ?? "";
+const url = new URL(Astro.url.pathname, site || "http://localhost").href;
+
+const hasDemo = !!c.screenshots?.length || c.cover.type === "image" || c.tryAssistant;
+const toc = [
+  { id: "overview", label: "Overview" },
+  { id: "problem", label: "Problem & objectives" },
+  { id: "architecture", label: "Architecture & stack" },
+  { id: "contribution", label: "My contribution" },
+  { id: "implementation", label: "Implementation" },
+  ...(c.ai ? [{ id: "rag", label: "RAG design" }] : []),
+  { id: "challenges", label: "Challenges & decisions" },
+  { id: "results", label: "Results" },
+  ...(hasDemo ? [{ id: "demo", label: c.screenshots?.length ? "Screenshots" : "Demo" }] : []),
+  { id: "status", label: "Status" },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: `${c.title}: case study`,
+    description: c.description,
+    url,
+    author: { "@type": "Person", name: profile.name, url: site },
+    about: c.stack,
+    ...(c.github ? { isBasedOn: c.github } : {}),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: site },
+      { "@type": "ListItem", position: 2, name: "Work", item: `${site}#work` },
+      { "@type": "ListItem", position: 3, name: c.title, item: url },
+    ],
+  },
+];
+---
+
+<Base title={`${c.title}: case study · ${profile.name}`} description={c.description} type="article" jsonLd={jsonLd}>
+  <SiteHeader />
+
+  <main id="main">
+    <article class="case">
+      <header class="case-hero" id="top">
+        <div class="hero-bg" aria-hidden="true"></div>
+        <div class="container">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <a href="/">Home</a>
+            <span aria-hidden="true">/</span>
+            <a href="/#work">Work</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{c.title}</span>
+          </nav>
+          <p class="eyebrow">{c.kind} · Case study</p>
+          <h1>{c.title}</h1>
+          <p class="case-context">{c.context}</p>
+          <p class="case-lead">{c.summary}</p>
+          <div class="case-facts">
+            <p class="case-highlight big"><strong>{c.highlight.value}</strong> {c.highlight.label}</p>
+          </div>
+          <div class="hero-actions">
+            {c.github && (
+              <a class="btn btn-primary" href={c.github} target="_blank" rel="noopener">
+                <Icon name="github" />View the code on GitHub
+              </a>
+            )}
+            {c.live && (
+              <a class="btn btn-primary" href={c.live.href} target="_blank" rel="noopener">
+                <Icon name="external" />{c.live.label}
+              </a>
+            )}
+            {c.tryAssistant && (
+              <button class="btn btn-ai" type="button" data-open-chat>
+                <Icon name="sparkle" />Try the assistant
+              </button>
+            )}
+            <a class="btn btn-ghost" href="/#contact">Contact me</a>
+          </div>
+          {c.note && <p class="case-note">{c.note}</p>}
+        </div>
+      </header>
+
+      <div class="container case-layout">
+        <nav class="case-toc" aria-label="On this page">
+          <p class="chip-label">On this page</p>
+          <ol>
+            {toc.map((t) => <li><a href={`#${t.id}`}>{t.label}</a></li>)}
+          </ol>
+        </nav>
+
+        <div class="case-content">
+          <section id="overview">
+            <h2>Overview</h2>
+            <p>{c.overview}</p>
+            {c.cover.type !== "image" && <CaseCover cover={c.cover} />}
+          </section>
+
+          <section id="problem">
+            <h2>The problem</h2>
+            {c.problem.map((p) => <p>{p}</p>)}
+            <h3>Objectives</h3>
+            <ul class="check-list">
+              {c.objectives.map((o) => <li>{o}</li>)}
+            </ul>
+          </section>
+
+          <section id="architecture">
+            <h2>Architecture</h2>
+            {c.diagrams.map((d) => <Diagram diagram={d} />)}
+            <h3>Technology stack</h3>
+            <div class="tags">
+              {c.stack.map((t) => <span class="tag">{t}</span>)}
+            </div>
+          </section>
+
+          <section id="contribution">
+            <h2>My contribution</h2>
+            <p>{c.contribution}</p>
+          </section>
+
+          <section id="implementation">
+            <h2>Technical implementation</h2>
+            <div class="impl-grid">
+              {c.implementation.map((i) => (
+                <div class="impl-item">
+                  <h3>{i.title}</h3>
+                  <p>{i.text}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {c.ai && (
+            <section id="rag">
+              <h2>RAG design</h2>
+              <dl class="rag-list">
+                {c.ai.map((a) => (
+                  <div>
+                    <dt>{a.title}</dt>
+                    <dd>{a.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+
+          <section id="challenges">
+            <h2>Challenges and decisions</h2>
+            <ul class="challenge-list">
+              {c.challenges.map((ch) => (
+                <li class="card">
+                  <p class="challenge"><span class="chip-label">Challenge</span>{ch.challenge}</p>
+                  <p class="solution"><span class="chip-label">Decision</span>{ch.solution}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section id="results">
+            <h2>Results</h2>
+            <ul class="check-list">
+              {c.results.map((r) => <li>{r}</li>)}
+            </ul>
+          </section>
+
+          {hasDemo && (
+            <section id="demo">
+              <h2>{c.screenshots?.length ? "Screenshots" : "Demo"}</h2>
+              {c.screenshots?.length ? (
+                <div class="shots">
+                  {c.screenshots.map((s) => (
+                    <figure class:list={["shot", { "shot-mobile": s.mobile }]}>
+                      <img src={s.src} alt={s.alt} width={s.width} height={s.height} loading="lazy" decoding="async" />
+                      <figcaption>{s.caption}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              ) : (
+                c.cover.type === "image" && (
+                  <figure class="shot shot-mobile">
+                    <img src={c.cover.src} alt={c.cover.alt} width={c.cover.width} height={c.cover.height} loading="lazy" decoding="async" />
+                    <figcaption>A real answer from the assistant, with its sources.</figcaption>
+                  </figure>
+                )
+              )}
+              {c.tryAssistant && (
+                <p class="demo-cta">
+                  <button class="btn btn-ai" type="button" data-open-chat>
+                    <Icon name="sparkle" />Ask it something now
+                  </button>
+                </p>
+              )}
+            </section>
+          )}
+
+          <section id="status">
+            <h2>What's done and what isn't</h2>
+            <ul class="status-list">
+              {c.status.map((s) => (
+                <li>
+                  <span class="status-badge" data-state={s.state}>{s.state}</span>
+                  <span>
+                    {s.item}
+                    {s.note && <span class="status-note">{s.note}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section class="case-cta card">
+            <h2>Interested in working together?</h2>
+            <p>I'm open to remote backend roles and freelance projects.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="/#contact">Contact me <span aria-hidden="true">→</span></a>
+              {c.github && (
+                <a class="btn btn-ghost" href={c.github} target="_blank" rel="noopener"><Icon name="github" />Repository</a>
+              )}
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <nav class="container case-next" aria-label="Other case studies">
+        <h2 class="subhead">Other case studies</h2>
+        <div class="case-next-grid">
+          {others.map((o) => (
+            <a class="card case-next-item" href={`/work/${o.slug}/`}>
+              <span class="chip-label">{o.kind}</span>
+              <strong>{o.title}</strong>
+              <span class="case-highlight"><strong>{o.highlight.value}</strong> {o.highlight.label}</span>
+            </a>
+          ))}
+        </div>
+      </nav>
+    </article>
+  </main>
+
+  <SiteFooter />
+  <ChatWidget photo={photo} />
+
+  <script>
+    import { initSite } from "../../scripts/site";
+    initSite();
+  </script>
+</Base>

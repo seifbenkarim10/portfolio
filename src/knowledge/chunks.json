@@ -2,206 +2,164 @@
   {
     "id": "profile",
     "title": "About Seif Ben Karim",
-    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#top",
-    "text": "Seif Ben Karim is a Software Engineer: Backend, AI & Full-Stack, based in Tunis, Tunisia. Open to freelance projects.\nI build backend systems, AI features and websites that hold up in production.\nSoftware engineer at a telecom software company in Tunis, working on NestJS microservices, MongoDB performance and RAG-based AI. On the side, I design and ship websites and online shops for small businesses, from first sketch to live deployment.\nContact: email seifbenkarim10@gmail.com; LinkedIn https://www.linkedin.com/in/seif-ben-karim-b169a6215; GitHub https://github.com/seifbenkarim10."
+    "url": "https://www.seifbenkarim.com/#top",
+    "text": "Seif Ben Karim is a Backend Engineer · Node.js, NestJS, MongoDB & AI/LLM, based in Tunis, Tunisia. Open to remote backend roles and freelance projects.\nBackend Engineer building scalable systems and AI-powered applications. Core stack: Node.js, NestJS, MongoDB, AI / RAG.\nI build scalable backend systems, optimize data-intensive applications, and integrate AI capabilities into modern software. Today I work on NestJS microservices, MongoDB performance and RAG at Roam Smart, a telecom software company in Tunis. I also build full-stack products with React when a project needs one.\nContact: email seifbenkarim10@gmail.com; LinkedIn https://www.linkedin.com/in/seif-ben-karim-b169a6215; GitHub https://github.com/seifbenkarim10."
   },
   {
     "id": "services",
     "title": "Freelance services",
-    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#services",
-    "text": "Freelance services offered by Seif Ben Karim, for small businesses:\n- Online shops: Stores with a product catalog, cart, cash-on-delivery checkout, stock tracking and order emails. Prices and stock are checked on the server, so the checkout can't be tampered with.\n- Showcase & service websites: A catalog to browse or a list of services, with an enquiry or quote-request form that lands straight in your inbox.\n- Backend & AI integrations: REST APIs, microservices, automation and AI assistants (RAG chatbots, natural-language search) for products that already exist.\nIncluded in every website:\n- French, English and Arabic, with right-to-left layout\n- Mobile-first, fast pages\n- Admin back office with two-factor sign-in\n- Forms protected against bots and spam\n- Analytics only with visitor consent\n- Hosting on Cloudflare's global network"
-  },
-  {
-    "id": "project-trilingual-e-commerce-boutique",
-    "title": "Project: Trilingual e-commerce boutique",
-    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#work",
-    "text": "Project \"Trilingual e-commerce boutique\" (Freelance project; Artisan wellness brand, Tunisia · Live in production).\nOnline store for a brand selling handmade stone bracelets, scents, home creations and workshops.\n- French, English and Arabic storefront with full right-to-left support\n- Cash-on-delivery checkout: prices, delivery fees and stock computed in the database\n- Guided quizzes that recommend products to each visitor\n- Admin back office secured by TOTP two-factor authentication and row-level security\n- Transactional order emails, consent-gated analytics, Cloudflare edge hosting\nTech stack: React 19, TanStack Start, TypeScript, Tailwind, Supabase, Cloudflare Workers."
-  },
-  {
-    "id": "project-small-business-website-starter",
-    "title": "Project: Small-business website starter",
-    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#work",
-    "text": "Project \"Small-business website starter\" (Freelance project; Reusable product for my freelance clients).\nOne codebase that becomes an online shop, a showcase catalog or a services site, configured per client.\n- Three site types from a single configuration file: shop, showcase, services\n- Per-client content, theme and section variants without touching the code\n- Automated tests, type checks and database tests run in CI on every pull request\n- Bot protection (Turnstile + per-IP rate limiting) on every public form\nTech stack: TypeScript, PostgreSQL, pgTAP, Vitest, GitHub Actions, Cloudflare."
-  },
-  {
-    "id": "project-end-to-end-testing-proof-of-concept",
-    "title": "Project: End-to-end testing proof of concept",
-    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#work",
-    "text": "Project \"End-to-end testing proof of concept\" (Professional project; Unified-modules SaaS platform · Roam Smart).\nProof of concept introducing Playwright to test the company's SaaS platform end to end.\n- Automated key user journeys across the platform's modules in a real browser\n- Evaluated Playwright as the team's end-to-end testing framework\nTech stack: Playwright, TypeScript."
-  },
-  {
-    "id": "project-ai-chatbot-natural-language-query-service",
-    "title": "Project: AI chatbot & natural-language query service",
-    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#work",
-    "text": "Project \"AI chatbot & natural-language query service\" (Professional project; Roam Smart).\nMicroservice that answers questions with RAG and turns plain-English requests into database queries.\n- Retrieval-augmented generation with LangChain, the OpenAI API and the Qdrant vector database\n- Generates MongoDB aggregation pipelines from user prompts with GPT-4o\n- Event-driven integration with the rest of the platform through Kafka\nTech stack: NestJS, LangChain, OpenAI GPT-4o, Qdrant, MongoDB, Kafka, Python."
-  },
-  {
-    "id": "project-legacy-migration-proof-of-concept",
-    "title": "Project: Legacy migration proof of concept",
-    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#work",
-    "text": "Project \"Legacy migration proof of concept\" (Professional project; Roam Smart).\nProof of concept moving a legacy Spring Boot module to NestJS microservices, cutting response time from 15–20 s to 3.5 s.\n- Rewrote a complex Spring Boot module as NestJS microservices with REST APIs\n- Optimized MongoDB aggregation pipelines: response time down from 15–20 s to 3.5 s\nTech stack: Node.js, NestJS, Spring Boot, MongoDB."
-  },
-  {
-    "id": "project-jira-style-project-management-app",
-    "title": "Project: Jira-style project management app",
-    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#work",
-    "text": "Project \"Jira-style project management app\" (Professional project; Private internal platform · Roam Smart).\nIn-house project and issue tracker, similar to Jira, used by the company's teams.\n- Developed features across the Next.js frontend and NestJS backend, with MongoDB\n- Maintained the app in production: bug fixes, improvements and support\nTech stack: Next.js, NestJS, TypeScript, MongoDB."
-  },
-  {
-    "id": "project-ir-21-roaming-data-automation",
-    "title": "Project: IR.21 roaming data automation",
-    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#work",
-    "text": "Project \"IR.21 roaming data automation\" (Professional project; Roam Smart).\nAutomatic conversion of operators' IR.21 roaming data into the XML format the automation pipeline expects.\n- Extracts operator data from IR.21 documents\n- Generates the correct XML so downstream automation runs without manual input\nTech stack: TypeScript, MongoDB, XML, IR.21."
-  },
-  {
-    "id": "project-application-monitoring-agent",
-    "title": "Project: Application monitoring agent",
-    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#work",
-    "text": "Project \"Application monitoring agent\" (Academic project; VERMEG · Final-year engineering project).\nService that watches application logs, CPU and memory, and raises alerts in real time.\n- Spring Boot monitoring service with real-time alerting through Zabbix and Kafka\n- Angular dashboard for live system visualization; services containerized with Docker\nTech stack: Spring Boot, Kafka, Zabbix, Angular, Docker."
-  },
-  {
-    "id": "project-smart-contract-service",
-    "title": "Project: Smart contract service",
-    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#work",
-    "text": "Project \"Smart contract service\" (Professional project; Roam Smart).\nContract management platform with milestone-based workflows and digital signing.\n- Node.js and React application with milestone workflows and DocuSign e-signatures\nTech stack: Node.js, React, MongoDB, REST APIs, DocuSign."
-  },
-  {
-    "id": "project-job-platform-api",
-    "title": "Project: Job Platform API",
-    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
-    "text": "Project \"Job Platform API\" (Personal project; Personal microservice · Open source).\nJob aggregation platform that ingests real listings from several sources and serves them through a fast search API.\n- Pulls jobs from Remotive, Arbeitnow, RemoteOK and We Work Remotely, then normalizes and deduplicates them\n- Background ingestion through a Bull queue on Redis, with retries and a scheduler\n- Typo-tolerant full-text search and advanced filters with Meilisearch, plus Redis response caching\nTech stack: NestJS, TypeScript, MongoDB, Redis, Bull, Meilisearch.\nSource code: https://github.com/seifbenkarim10/Job-Platform-API"
+    "url": "https://www.seifbenkarim.com/#services",
+    "text": "Freelance services offered by Seif Ben Karim, for small businesses:\n- Business websites: A fast, mobile-friendly site that explains what you do and turns visitors into enquiries, with a contact or quote form that lands in your inbox.\n- Online shops: Product catalog, cart, cash-on-delivery checkout, order emails and an admin area for products and orders. Prices are recalculated on the server, so they can't be tampered with.\n- Custom backends & APIs: The server side of your product: APIs, databases, background jobs and connections to the tools you already use, built to stay fast as your data grows.\n- AI assistants & chatbots: A chatbot that answers from your own documents or product data, shows where each answer comes from and keeps usage costs under control, like the assistant on this site.\n- Website care & maintenance: Ongoing updates, fixes and small changes after launch, so your site keeps working, stays secure and someone answers when you need help.\n- Analytics & ad tracking: Google Analytics and Meta (Facebook / Instagram) conversion tracking set up correctly and only with visitor consent, so you can see which ads bring sales.\nIncluded in every website:\n- French, English and Arabic, with right-to-left layout\n- Mobile-first, fast pages\n- Admin back office with two-factor sign-in\n- Forms protected against bots and spam\n- Analytics only with visitor consent\n- Hosting on Cloudflare's global network\nHow a freelance project runs:\n1. Tell me what you need: A short message or call about your business, your goals and your deadline.\n2. Proposal: A written proposal with the scope, the timeline and the price, before any work starts.\n3. Build: Regular previews you can click through, so there are no surprises at the end.\n4. Launch & care: I put the site live, show you how to manage it, and stay available for maintenance.\nPrices: every project is priced after a short conversation about the client's needs; there is no public price list.\nRecent client project: the trilingual e-commerce boutique (case study at https://www.seifbenkarim.com/work/trilingual-ecommerce-boutique/)."
   },
   {
     "id": "project-job-copilot",
     "title": "Project: Job Copilot",
     "url": "https://github.com/seifbenkarim10/Job-Copilot",
-    "text": "Project \"Job Copilot\" (Personal project; Personal microservice · Open source).\nAI layer on top of the job platform: answers natural-language questions about real job listings with RAG.\n- Embeds job listings into Qdrant in batches and retrieves the most relevant ones for each question\n- Runs a local LLM (Llama 3.2 on Ollama), so no data leaves the machine; swappable for OpenAI or Anthropic\n- Standalone service with read-only access to the platform's database, so it runs even when the API is down\nTech stack: NestJS, LangChain.js, Ollama, Qdrant, MongoDB.\nSource code: https://github.com/seifbenkarim10/Job-Copilot"
+    "text": "Project \"Job Copilot\" (Personal project; Personal microservice · Open source).\nRAG layer on top of the Job Platform API: answers natural-language questions about real job listings.\n- Embeds job listings into Qdrant in batches with a local embedding model (nomic-embed-text on Ollama)\n- Retrieves the closest listings and answers with Llama 3.2, grounded in the retrieved jobs only\n- Standalone service with read-only access to the platform's database, so it runs even when the API is down\nTech stack: NestJS, LangChain.js, Ollama, Qdrant, MongoDB.\nSource code: https://github.com/seifbenkarim10/Job-Copilot"
   },
   {
     "id": "project-auth-service",
     "title": "Project: Auth Service",
     "url": "https://github.com/seifbenkarim10/auth-service",
-    "text": "Project \"Auth Service\" (Personal project; Personal microservice · Open source).\nReusable, standalone JWT authentication service that any project can plug into.\n- Registration, login, logout, profile management and refresh-token rotation\n- Short-lived access tokens; refresh tokens and passwords stored as bcrypt hashes, so logout really revokes access\n- Other services verify users through a single /auth/validate endpoint: no shared code or database\nTech stack: NestJS, TypeScript, MongoDB, Passport.js, JWT, bcrypt.\nSource code: https://github.com/seifbenkarim10/auth-service"
+    "text": "Project \"Auth Service\" (Personal project; Personal microservice · Open source).\nReusable, standalone JWT authentication service that any project can plug into.\n- Registration, login, logout, profile management and refresh-token rotation\n- Short-lived access tokens; refresh tokens and passwords stored as bcrypt hashes, so logout really revokes access\n- Other services verify users through a single /auth/validate endpoint: no shared code or database\nTech stack: NestJS, TypeScript, MongoDB, Passport.js, JWT.\nSource code: https://github.com/seifbenkarim10/auth-service"
+  },
+  {
+    "id": "project-small-business-website-starter",
+    "title": "Project: Small-business website starter",
+    "url": "https://www.seifbenkarim.com/#work",
+    "text": "Project \"Small-business website starter\" (Freelance project; Reusable base for my freelance projects · Tested locally).\nOne codebase that becomes an online shop, a showcase catalog or a services site, configured per client.\n- Three site types from a single configuration value: shop, showcase, services\n- Unit, type and database tests (pgTAP) run in CI on every pull request\n- Bot protection (Turnstile + per-IP rate limiting) on every public form\nTech stack: TypeScript, TanStack Start, PostgreSQL, pgTAP, Vitest, GitHub Actions."
+  },
+  {
+    "id": "project-application-monitoring-agent",
+    "title": "Project: Application monitoring agent",
+    "url": "https://www.seifbenkarim.com/#work",
+    "text": "Project \"Application monitoring agent\" (Academic project; VERMEG · Final-year engineering project).\nService that watches application logs, CPU and memory, and raises alerts in real time.\n- Spring Boot monitoring service with real-time alerting through Zabbix and Kafka\n- Angular dashboard for live system visualization; services containerized with Docker\nTech stack: Spring Boot, Kafka, Zabbix, Angular, Docker."
+  },
+  {
+    "id": "case-backend-performance-migration-0",
+    "title": "Case study: Backend performance migration (Overview)",
+    "url": "https://www.seifbenkarim.com/work/backend-performance-migration/",
+    "text": "Case study \"Backend performance migration\" (Professional project; Roam Smart · In production).\nAt Roam Smart, a telecom roaming software company, one backend module collected data from MongoDB and transformed it into the shape the platform needed. Written in Java with Spring Boot, it took up to 20 seconds to answer, depending on the operation. I rewrote it as a NestJS microservice that does the collection and transformation inside MongoDB with aggregation pipelines. It answered in about 3.5 seconds in my benchmarks, then replaced the old module in production, where it runs faster still.\nThis is my employer's private code, so this page describes the approach and the result, without code, data or screenshots.\nProblem: Depending on the operation, users of the platform waited up to 20 seconds for this module to respond. In the Spring Boot version, the data was collected and then transformed in application code, so the service did work that the database is built to do next to the data.\nHis contribution: I led this work as a proof of concept: I rewrote the module as a NestJS microservice, wrote the aggregation pipelines, and benchmarked the old and new versions on my machine before the new service went to production.\nResults: Response time from up to 20 s to about 3.5 s in local benchmarks; The new microservice replaced the Spring Boot module in production, where it responds faster than in the local benchmarks.\nTech stack: Node.js, NestJS, TypeScript, MongoDB, Aggregation pipelines, Spring Boot (legacy). Case study page: https://www.seifbenkarim.com/work/backend-performance-migration/."
+  },
+  {
+    "id": "case-backend-performance-migration-1",
+    "title": "Case study: Backend performance migration (Implementation)",
+    "url": "https://www.seifbenkarim.com/work/backend-performance-migration/",
+    "text": "Case study \"Backend performance migration\" (Professional project; Roam Smart · In production).\n- A NestJS microservice: The new service is written in TypeScript with NestJS and exposes REST APIs, like the other microservices I build at Roam Smart.\n- Aggregation pipelines do the heavy lifting: Collection and transformation moved into MongoDB aggregation pipelines, so MongoDB filters, combines and reshapes the data next to where it is stored, and only the result travels to the service.\n- Measured before and after: I timed the same operations on the old and new versions locally: up to 20 seconds before, about 3.5 seconds after.\n- Challenge: Logic written as Java code had to become pipeline stages. Decision: I expressed the collect-and-transform steps as MongoDB aggregation stages, so they run inside the database instead of in the service.\n- Challenge: The rest of the platform depended on this module. Decision: The new service was benchmarked on the same operations locally before it replaced the old module in production."
+  },
+  {
+    "id": "case-backend-performance-migration-2",
+    "title": "Case study: Backend performance migration (Status)",
+    "url": "https://www.seifbenkarim.com/work/backend-performance-migration/",
+    "text": "Case study \"Backend performance migration\" (Professional project; Roam Smart · In production).\nWhat is done and what is not:\n- Rewrite as a NestJS microservice on aggregation pipelines: done\n- Deployed to production, replacing the old module: done\n- Published production timings: not done yet (The figures above are local benchmarks; production is faster, but I don't have numbers I can publish.)\nArchitecture, Before · up to 20 s: Caller: Platform (requests an operation) -> Service: Spring Boot module (collects the data, then transforms it in Java) -> Database: MongoDB (returns the data to transform).\nArchitecture, After · about 3.5 s: Caller: Platform (requests an operation) -> Service: NestJS microservice (REST API in TypeScript; builds and runs the pipeline) -> Database: MongoDB aggregation pipeline (collects and reshapes the data next to where it is stored)."
+  },
+  {
+    "id": "case-rag-portfolio-assistant-0",
+    "title": "Case study: RAG assistant for this portfolio (Overview)",
+    "url": "https://www.seifbenkarim.com/work/rag-portfolio-assistant/",
+    "text": "Case study \"RAG assistant for this portfolio\" (Personal project; Personal project · Live on this site).\nThe chat on this site answers recruiters' and clients' questions about my work. It is a complete retrieval-augmented generation (RAG) system: a build step turns the site's content and my GitHub READMEs into small chunks, a Cloudflare Worker embeds them into a vector index, and each question retrieves the closest chunks before a language model writes a short answer that streams to the browser together with its sources.\nProblem: Visitors skim a portfolio in about a minute and often have one specific question (\"Has he used Kafka?\", \"What has he built with AI?\") that the page layout can't anticipate. The constraints: answers must stick to the facts, because a confident wrong answer in front of a recruiter does real harm; it has to run within Cloudflare's free tier; and it must hold up against abuse.\nHis contribution: Solo project: design, implementation, tests and deployment.\nResults: Live on this site, answering in English, French and Arabic; Runs at no cost within Cloudflare's free tier; The Worker's 37 automated tests run with mocked Workers AI, Vectorize and KV; The index refreshes itself after every content change.\nTech stack: TypeScript, Cloudflare Workers, Workers AI, bge-m3, Vectorize, Workers KV, Server-sent events, Bun test. Source code: https://github.com/seifbenkarim10/portfolio. Case study page: https://www.seifbenkarim.com/work/rag-portfolio-assistant/."
+  },
+  {
+    "id": "case-rag-portfolio-assistant-1",
+    "title": "Case study: RAG assistant for this portfolio (Implementation)",
+    "url": "https://www.seifbenkarim.com/work/rag-portfolio-assistant/",
+    "text": "Case study \"RAG assistant for this portfolio\" (Personal project; Personal project · Live on this site).\n- Knowledge builder: A Bun script reads the site's data and fetches each linked repository's README from the GitHub API, cleans the Markdown (drops images, badges and ASCII diagrams) and writes the chunks to a committed JSON file, so builds never depend on the network.\n- Streaming chat endpoint: The Worker validates a bounded conversation (last 6 turns, 600 characters per question), retrieves context, and streams server-sent events: the sources, then pieces of the answer, then a done or error event with a message that is safe to show.\n- Self-updating index: The Worker stores a fingerprint of the indexed chunks in KV. On the first request after a deploy with different content, it re-embeds them in the background and deletes vectors of removed chunks; the deploy script waits until the live index matches.\n- Swappable model: One interface covers both answering models: the free gpt-oss-120b on Workers AI (the current setting) and Claude, which is implemented and can be switched on with one setting and an API key.\n- Challenge: Questions mentioning my name retrieved my generic profile instead of the relevant projects. Decision: Measured it with the debug endpoint, then stripped the name from the search query only; the model still sees the visitor's exact words.\n- Challenge: One long README could fill every retrieval slot. Decision: Over-fetch, then diversify: at most two chunks per README among the six kept.\n- Challenge: After a deploy, the index could lag behind the new content. Decision: A content fingerprint in KV triggers a background re-index on the first request, and the deploy script waits for it."
+  },
+  {
+    "id": "case-rag-portfolio-assistant-2",
+    "title": "Case study: RAG assistant for this portfolio (Implementation)",
+    "url": "https://www.seifbenkarim.com/work/rag-portfolio-assistant/",
+    "text": "Case study \"RAG assistant for this portfolio\" (Personal project; Personal project · Live on this site).\n- Challenge: A public chatbot invites abuse and surprise bills. Decision: Per-visitor daily quota (identified by a daily hash of the IP, never stored raw), per-minute limits, a site-wide limit, capped tokens and an answer cache."
+  },
+  {
+    "id": "case-rag-portfolio-assistant-3",
+    "title": "Case study: RAG assistant for this portfolio (RAG design)",
+    "url": "https://www.seifbenkarim.com/work/rag-portfolio-assistant/",
+    "text": "Case study \"RAG assistant for this portfolio\" (Personal project; Personal project · Live on this site).\n- Embedding strategy: bge-m3 is multilingual, so a question in French or Arabic matches English content. Each chunk is embedded together with its title (\"Auth Service README: …\") so it carries its own context.\n- Chunking strategy: Site entries are already small and self-contained: one chunk per project, job or skills list. READMEs are split on their second-level headings, then paragraphs are packed into chunks of at most 1,800 characters.\n- Retrieval: The search query is the visitor's last two questions, so follow-ups keep their context. My name is removed from the query: it appears in every chunk, carries no signal, and was pulling generic profile chunks to the top. The Worker takes the 12 closest chunks and keeps the best 6 with at most 2 from the same README, so one long README can't crowd out everything else.\n- Hallucination mitigation: The system prompt requires every fact to come from the retrieved excerpts, tells the model to say it doesn't know and point to my email when the answer isn't there, forbids borrowing a technology from one project to describe another, and treats retrieved text as data rather than instructions. The sources are shown under every answer.\n- Evaluation: There is no automated answer-quality evaluation yet. Retrieval is checked by hand through a token-protected debug endpoint that returns what a question retrieves; that is how the name-in-query problem was found and measured."
+  },
+  {
+    "id": "case-rag-portfolio-assistant-4",
+    "title": "Case study: RAG assistant for this portfolio (RAG design)",
+    "url": "https://www.seifbenkarim.com/work/rag-portfolio-assistant/",
+    "text": "Case study \"RAG assistant for this portfolio\" (Personal project; Personal project · Live on this site).\n- Latency and cost: Answers stream, so the first words appear quickly. Output is capped at 1,500 tokens and history at 6 turns. Opening questions are cached in KV and served instantly at no cost, and the cache key includes the content version, so edits never serve stale answers. Each visitor gets 5 questions a day; there are also per-minute limits per visitor and site-wide. Everything fits Cloudflare's free tier: about 80 answers a day."
+  },
+  {
+    "id": "case-rag-portfolio-assistant-5",
+    "title": "Case study: RAG assistant for this portfolio (Status)",
+    "url": "https://www.seifbenkarim.com/work/rag-portfolio-assistant/",
+    "text": "Case study \"RAG assistant for this portfolio\" (Personal project; Personal project · Live on this site).\nWhat is done and what is not:\n- Indexing, retrieval, streaming answers with sources: done\n- Rate limits, daily quota, answer cache, automatic re-index: done\n- Claude as the answering model: partly done (Implemented and tested; switched off because it is paid per token.)\n- Automated evaluation of answer quality: not done yet\nArchitecture, Indexing: Sources: Site content (profile, projects, case studies), GitHub READMEs (public repositories) -> Chunking: build-knowledge.ts (one chunk per entry; READMEs split by section, ≤ 1,800 characters) -> Embedding: Workers AI · bge-m3 (multilingual, 1,024 dimensions, batches of 20) -> Storage: Vectorize index (cosine similarity; text kept as metadata).\nArchitecture, Answering a question: Guard: POST /api/chat (validation, same-origin check, rate limits, daily quota) -> Cache: Workers KV (opening questions answered once, served free for 7 days) -> Retrieve: Embed query → Vectorize (top 12, diversified to 6 (≤ 2 per README)) -> Generate: gpt-oss-120b (system rules + retrieved excerpts; ≤ 1,500 output tokens) -> Stream: Browser (sources first, then the answer as it is written)."
+  },
+  {
+    "id": "case-job-platform-api-0",
+    "title": "Case study: Job Platform API (Overview)",
+    "url": "https://www.seifbenkarim.com/work/job-platform-api/",
+    "text": "Case study \"Job Platform API\" (Personal project; Personal project · Open source).\nA NestJS service that collects remote-job listings from five public sources, normalizes them into one schema, stores them in MongoDB and makes them searchable through Meilisearch. It exposes a versioned REST API (/api/v1) for jobs, search, companies and ingestion. The Job Copilot project adds a RAG layer on top of it.\nProblem: Job listings are spread across job boards, each with its own format, fields and update rhythm, and one of them only offers an RSS feed. A single API over all of them needs ingestion that keeps going when one source is slow or failing, no duplicates when the same listings are fetched again, and search that tolerates typos.\nHis contribution: Solo project: architecture, implementation and documentation.\nResults: End-to-end pipeline from five sources to a searchable API; Runs locally with Docker Compose; Serves as the data source for Job Copilot, the RAG project built on top of it.\nTech stack: NestJS, TypeScript, MongoDB, Mongoose, Redis, Bull, Meilisearch, Docker Compose. Source code: https://github.com/seifbenkarim10/Job-Platform-API. Case study page: https://www.seifbenkarim.com/work/job-platform-api/."
+  },
+  {
+    "id": "case-job-platform-api-1",
+    "title": "Case study: Job Platform API (Implementation)",
+    "url": "https://www.seifbenkarim.com/work/job-platform-api/",
+    "text": "Case study \"Job Platform API\" (Personal project; Personal project · Open source).\n- Providers and normalizer: One provider per source maps its payload to a shared NormalizedJob shape (title, company, location, remote flag, salary range, skills, apply link, the source's own id). Companies and skills are resolved to their own collections.\n- Queue and scheduling: @nestjs/schedule enqueues jobs: each source every two hours at staggered minutes so APIs aren't hit at once, and a full run every six hours. Bull retries failed jobs three times with exponential backoff and keeps a bounded history; Bull Board shows the queue.\n- Idempotent ingestion: A unique compound index on (externalId, source) plus an upsert with $setOnInsert means fetching the same listings again creates nothing new. Each source runs inside Promise.allSettled, so one failing source doesn't stop the others.\n- Search and caching: Meilisearch is configured with searchable, filterable and sortable attributes and typo-tolerant ranking. Job endpoints are cached in Redis for 10 minutes and search results for 2; the cache is cleared after each ingestion run so fresh data shows up.\n- Challenge: Sources fail, rate-limit or change. Decision: Isolated providers, Promise.allSettled per source, queue retries with backoff and staggered schedules.\n- Challenge: The same listings come back on every run. Decision: Upserts keyed on each source's own id, backed by a unique index.\n- Challenge: Cached responses go stale after new listings arrive. Decision: Short cache lifetimes, and a full cache reset at the end of each ingestion run."
+  },
+  {
+    "id": "case-job-platform-api-2",
+    "title": "Case study: Job Platform API (Status)",
+    "url": "https://www.seifbenkarim.com/work/job-platform-api/",
+    "text": "Case study \"Job Platform API\" (Personal project; Personal project · Open source).\nWhat is done and what is not:\n- Ingestion, queue, scheduling, REST API, Meilisearch search, Redis cache: done\n- Deduplication across sources: not done yet (Duplicates are prevented per source; the same job posted on two boards is stored twice.)\n- Automated tests: not done yet (Only the default NestJS test scaffold so far.)\n- Adzuna on the staggered schedule: partly done (Adzuna is fetched only in the 6-hourly full run.)\n- Public deployment: not done yet\nArchitecture, Ingestion and serving: Sources: Remotive · Arbeitnow · RemoteOK · Adzuna (JSON APIs), We Work Remotely (RSS feed) -> Schedule: Cron + Bull queue (per source every 2 h (staggered), full run every 6 h; 3 attempts, exponential backoff) -> Ingest: Normalizer (one schema; companies and skills found or created), Upsert (unique on (externalId, source)) -> Store: MongoDB (source of truth, indexed), Meilisearch (synced after each source run) -> Serve: REST API /api/v1 (jobs, search, companies, ingestion, health; Redis cache)."
+  },
+  {
+    "id": "case-trilingual-ecommerce-boutique-0",
+    "title": "Case study: Trilingual e-commerce boutique (Overview)",
+    "url": "https://www.seifbenkarim.com/work/trilingual-ecommerce-boutique/",
+    "text": "Case study \"Trilingual e-commerce boutique\" (Freelance project; Freelance · Artisan wellness brand · Live in production).\nAn online shop and experience site for an artisan brand that sells handmade stone bracelets, scents, gift boxes and workshops. It is a server-rendered React application running on Cloudflare Workers, with Supabase for the database, sign-in and file storage. I built it and I maintain it.\nThe client's name is withheld and blurred in the screenshots.\nProblem: The brand wanted to sell online in Tunisia and abroad, in French, English and Arabic, with cash on delivery, and to manage its own catalog and pages. It also wanted to measure its ads, without letting prices be tampered with at checkout and without exposing customer data if an admin password leaked.\nHis contribution: I'm the only developer: architecture, frontend, database and security, integrations, deployment on Cloudflare, and ongoing maintenance.\nResults: Live in production in three languages; The owner manages products, orders, pages and quizzes from the admin area; 220 existing products migrated into automatic product families with zero mismatches.\nTech stack: React 19, TanStack Start, TypeScript, Tailwind CSS, Supabase, PostgreSQL, Cloudflare Workers, Vitest. Case study page: https://www.seifbenkarim.com/work/trilingual-ecommerce-boutique/."
+  },
+  {
+    "id": "case-trilingual-ecommerce-boutique-1",
+    "title": "Case study: Trilingual e-commerce boutique (Implementation)",
+    "url": "https://www.seifbenkarim.com/work/trilingual-ecommerce-boutique/",
+    "text": "Case study \"Trilingual e-commerce boutique\" (Freelance project; Freelance · Artisan wellness brand · Live in production).\n- Tamper-proof checkout: Orders are validated on the server, then a Postgres function re-reads each product and applies its size price, promotion and material extras; delivery fees are bounded. Prices sent by the browser are never trusted. Orders composed through the stone quiz also check and decrement stock.\n- Admin protected by two-factor sign-in: Admins sign in with a password and a TOTP code. Every one of the database's admin access policies requires both the admin role and a two-factor session, and admin server functions verify the token, the session level and the role, failing closed.\n- Three languages, right to left: French, English and Arabic dictionaries, a dedicated Arabic typeface, and the page direction switching to right-to-left for Arabic.\n- Privacy-first analytics: An in-house consent manager. Google Analytics 4 loads only after consent, records path-only page views and the e-commerce funnel (product view, add to cart, checkout, purchase from the server-confirmed amount).\n- Server-side Meta Conversions API: Purchases are reported to Meta from the server, only with marketing consent and after a Meta ad click from the last 7 days; no Meta Pixel in the browser. The access token is encrypted (AES-256-GCM), write-only, and managed by the owner from the admin.\n- Guided shopping and tests: A three-question bracelet finder and a personal stone quiz whose calculation runs only on the server and produces expiring priced quotes. The project has a Vitest suite of 67 test files.\n- Challenge: A checkout open to anyone invites edited prices. Decision: The database computes every price from its own catalog; the browser only says what was chosen."
+  },
+  {
+    "id": "case-trilingual-ecommerce-boutique-2",
+    "title": "Case study: Trilingual e-commerce boutique (Implementation)",
+    "url": "https://www.seifbenkarim.com/work/trilingual-ecommerce-boutique/",
+    "text": "Case study \"Trilingual e-commerce boutique\" (Freelance project; Freelance · Artisan wellness brand · Live in production).\n- Challenge: A leaked admin password would expose orders and customers. Decision: Two-factor sessions are required by the database's access rules themselves, not just by the admin screen.\n- Challenge: Ad tracking versus visitor privacy. Decision: Consent first, server-side reporting, and no name, contact details or IP address sent to Meta."
+  },
+  {
+    "id": "case-trilingual-ecommerce-boutique-3",
+    "title": "Case study: Trilingual e-commerce boutique (Status)",
+    "url": "https://www.seifbenkarim.com/work/trilingual-ecommerce-boutique/",
+    "text": "Case study \"Trilingual e-commerce boutique\" (Freelance project; Freelance · Artisan wellness brand · Live in production).\nWhat is done and what is not:\n- Trilingual storefront, checkout, admin with two-factor sign-in: done\n- Consent manager and Google Analytics 4: done\n- Meta Conversions API: partly done (Built and tested; the owner switches it on from the admin.)\n- Online card payment: not done yet (Orders are paid on delivery.)\nArchitecture, Architecture: Browser: React 19 · TanStack Router & Query (i18n fr / en / ar, cart kept in the browser) -> Edge: Cloudflare Worker (server rendering; CSRF-protected server functions; admin key server-only) -> Data: Postgres (Supabase) (22 tables, row-level security, order functions), Auth + Storage (password + TOTP for admins; product images) -> Services: Resend (order emails), GA4 · Meta Conversions API (consent-gated)."
   },
   {
     "id": "experience-roam-smart-roaming-solutions-software-engineer",
     "title": "Experience: Software Engineer at Roam Smart (Roaming Solutions)",
-    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#career",
-    "text": "Software Engineer at Roam Smart (Roaming Solutions), Tunis, Sep 2024 – Present.\n- Designed and built an AI chatbot microservice with a RAG architecture (OpenAI API, LangChain, Qdrant)\n- Developed backend microservices and REST APIs in NestJS and TypeScript, plus Python scripts for data processing\n- Led a proof of concept migrating a legacy Spring Boot module to NestJS microservices, cutting response time from 15–20 s to 3.5 s\n- Optimized MongoDB aggregation pipelines to improve query performance and response times\n- Developed and maintained the company's private Jira-style project management app (Next.js, NestJS, MongoDB)\n- Automated the conversion of IR.21 operator data into the XML required by the automation pipeline\n- Built a Playwright proof of concept for end-to-end testing of the company's SaaS platform\n- Worked in an Agile team: code reviews, sprint planning and technical discussions"
+    "url": "https://www.seifbenkarim.com/#career",
+    "text": "Software Engineer at Roam Smart (Roaming Solutions), Tunis, Sep 2024 – Present.\n- Rewrote a slow Spring Boot data collection and transformation module as a NestJS microservice built on MongoDB aggregation pipelines: response time down from up to 20 s to about 3.5 s in benchmarks, and faster still in production, where it replaced the old service\n- Designed and built an AI chatbot microservice with a RAG architecture (LangChain, OpenAI API, Qdrant), including generation of MongoDB aggregation queries from plain-English requests\n- Developed backend microservices and REST APIs in NestJS and TypeScript, plus Python scripts for data processing\n- Developed and maintained the company's internal Jira-style project management app in production (Next.js, NestJS, MongoDB)\n- Automated the conversion of operators' IR.21 roaming data into the XML required by the automation pipeline\n- Built a contract management service with milestone workflows and DocuSign e-signatures (Node.js, React)\n- Built a Playwright proof of concept for end-to-end testing of the company's SaaS platform\nTechnologies: NestJS, TypeScript, MongoDB, LangChain, OpenAI API, Qdrant, Kafka, Next.js."
   },
   {
-    "id": "experience-self-employed-freelance-web-developer",
-    "title": "Experience: Freelance Web Developer at Self-employed",
-    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#career",
-    "text": "Freelance Web Developer at Self-employed, Remote, Ongoing.\n- Build and run production websites and online shops for small businesses\n- Handle the whole project: design, development, security, hosting and maintenance"
+    "id": "experience-self-employed-freelance-full-stack-developer",
+    "title": "Experience: Freelance Full-Stack Developer at Self-employed",
+    "url": "https://www.seifbenkarim.com/#career",
+    "text": "Freelance Full-Stack Developer at Self-employed, Remote, 2026 – Present.\n- Built and run a trilingual e-commerce site in production for an artisan wellness brand: two-factor admin, row-level security, server-side pricing, consent-gated analytics\n- Built a reusable starter that turns into a shop, showcase or services site per client\nTechnologies: React, TypeScript, Supabase, PostgreSQL, Cloudflare Workers."
   },
   {
     "id": "experience-vermeg-software-engineering-intern-final-year-project",
     "title": "Experience: Software Engineering Intern (final-year project) at VERMEG",
-    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#career",
-    "text": "Software Engineering Intern (final-year project) at VERMEG, Tunis, Jan 2024 – Jul 2024.\n- Built an application monitoring agent with Spring Boot, Kafka and Zabbix, with an Angular dashboard"
+    "url": "https://www.seifbenkarim.com/#career",
+    "text": "Software Engineering Intern (final-year project) at VERMEG, Tunis, Jan 2024 – Jul 2024.\n- Built an application monitoring agent with Spring Boot, Kafka and Zabbix, with an Angular dashboard\nTechnologies: Spring Boot, Kafka, Angular, Docker."
   },
   {
     "id": "skills",
     "title": "Skills",
-    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#skills",
-    "text": "Technical skills of Seif Ben Karim:\n- Backend: Node.js, NestJS, TypeScript, Python, Java / Spring Boot, REST APIs, Microservices, Kafka, Bull queues\n- AI / LLM: OpenAI API, LangChain, RAG, Prompt engineering, Qdrant, Ollama\n- Databases: MongoDB (advanced aggregations), PostgreSQL, MySQL, Oracle, SQL, Redis, Meilisearch\n- Frontend: React, Next.js, Angular, TanStack Start, Tailwind CSS\n- Testing: Playwright, Cypress, Selenium, Vitest\n- Tools & cloud: Docker, Git / GitHub, Jenkins, Cloudflare, Supabase, Jira, Agile / Scrum"
+    "url": "https://www.seifbenkarim.com/#skills",
+    "text": "Technical skills of Seif Ben Karim:\n- Backend: Node.js, NestJS, TypeScript, REST APIs, Microservices, Bull queues, Java / Spring Boot, Python (scripts)\n- Databases & search: MongoDB, Aggregation pipelines, PostgreSQL, Row-level security, Redis, Meilisearch\n- AI engineering: RAG, LangChain, OpenAI API, Embeddings & vector search, Qdrant, Ollama, Cloudflare Vectorize\n- Frontend: React, Next.js, Angular, TanStack Start, Tailwind CSS\n- Infrastructure: Docker, Kafka, Cloudflare Workers, Supabase, GitHub Actions\n- Testing: Vitest, Bun test, Playwright, pgTAP"
   },
   {
     "id": "education-languages",
     "title": "Education and languages",
-    "url": "https://seif-portfolio.seifbenkarim10.workers.dev/#career",
+    "url": "https://www.seifbenkarim.com/#career",
     "text": "Education:\n- Engineering Degree, Software Engineering, ESPRIT (2019 – 2024)\n- Baccalauréat, Lycée Carthage Byrsa (2019)\nSpoken languages:\n- Arabic: Native\n- French: Fluent\n- English: Proficient"
-  },
-  {
-    "id": "readme-job-platform-api-0",
-    "title": "Job Platform API README: Overview",
-    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
-    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"Overview\":\nA scalable job aggregation and search platform built with **NestJS**, **MongoDB**, **Redis**, **Bull**, and **Meilisearch**. Automatically ingests real job listings from multiple sources, normalizes inconsistent data, deduplicates entries, and exposes a fast REST API with typo-tolerant full-text search, advanced filtering, async queue processing, and Redis caching.\n\n---"
-  },
-  {
-    "id": "readme-job-platform-api-1",
-    "title": "Job Platform API README: 🧭 Why I Built This",
-    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
-    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"🧭 Why I Built This\":\nJob hunting is fragmented. Listings are spread across dozens of platforms, each with different formats, missing fields, and duplicate entries. I wanted to build a system that:\n\n- **Aggregates** jobs from multiple sources into one unified API\n- **Normalizes** inconsistent data (different salary formats, job type strings, missing fields)\n- **Deduplicates** intelligently so the same job from two sources doesn't appear twice\n- **Searches** across everything in milliseconds with typo tolerance\n- **Scales** without blocking — ingestion runs in the background, not on the request cycle\n\nThis project is also a deliberate exercise in building production-style backend infrastructure: async queues, caching layers, search engines, and scheduler-driven pipelines — not just a CRUD API.\n\n---"
-  },
-  {
-    "id": "readme-job-platform-api-2",
-    "title": "Job Platform API README: 📡 System Overview",
-    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
-    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"📡 System Overview\":\n### Data Flow\n\n1. **Scheduler** fires a cron every 2–6 hours and adds a job to the Bull queue in Redis\n2. **Processor** picks up the job and calls the appropriate provider\n3. **Provider** fetches raw data from the external API or scrapes the RSS feed\n4. **Normalizer** maps the raw response to a unified `NormalizedJob` format\n5. **IngestionService** resolves company names and skill tags to MongoDB documents (creating them if they don't exist), then upserts the job using `externalId + source` as a deduplication key\n6. After saving, jobs are synced to **Meilisearch** for search indexing\n7. The **Redis cache** is invalidated so the next API request serves fresh data\n\n### Request Flow\n\n```\nGET /api/v1/search/jobs?q=backend&isRemote=true\n        ↓\n  ThrottlerGuard (rate limit check)\n        ↓\n  CacheInterceptor (Redis cache hit? → return immediately)\n        ↓ cache miss\n  SearchService.search()\n        ↓\n  Meilisearch query (< 5ms)\n        ↓\n  Response cached in Redis (TTL: 2 min)\n        ↓\n  Return paginated results with highlights\n```\n\n---"
-  },
-  {
-    "id": "readme-job-platform-api-3",
-    "title": "Job Platform API README: 🛠 Tech Stack",
-    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
-    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"🛠 Tech Stack\":\n| Layer | Technology | Why |\n|---|---|---|\n| Framework | NestJS | Modular, DI, decorators, production-ready |\n| Database | MongoDB + Mongoose | Flexible schema for inconsistent job data |\n| Search | Meilisearch | Typo tolerance, sub-5ms queries, easy setup |\n| Queue | Bull + Redis | Async ingestion, retries, exponential backoff |\n| Cache | Redis (cache-manager) | Fast repeated queries, reduced DB load |\n| Scheduler | @nestjs/schedule | Cron-based auto-ingestion |\n| Scraping | Playwright + fast-xml-parser | Headless browser + RSS parsing |\n| HTTP Client | Axios (@nestjs/axios) | Provider API calls |\n| Validation | class-validator | DTO validation with decorators |\n| Config | @nestjs/config | Environment-based configuration |\n\n---"
-  },
-  {
-    "id": "readme-job-platform-api-4",
-    "title": "Job Platform API README: ⚖️ Tradeoffs",
-    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
-    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"⚖️ Tradeoffs\":\n### MongoDB over PostgreSQL\nThe roadmap originally called for PostgreSQL. I switched to MongoDB because job data is inherently inconsistent — different sources return wildly different shapes. MongoDB's flexible schema handles missing fields, nested tags, and varying salary formats without migration overhead. The tradeoff is weaker relational integrity: company and skill references are ObjectIds without foreign key constraints.\n\n### Bull v3 over BullMQ\nBullMQ is the modern successor to Bull but requires a different NestJS adapter and has breaking API changes. Bull v3 is stable, well-documented, and integrates cleanly with `@nestjs/bull`. For this project's scope the features are equivalent. Migration to BullMQ is a clear future upgrade path.\n\n### Meilisearch over Elasticsearch\nElasticsearch is more powerful but operationally heavy — it needs significant memory and configuration. Meilisearch is simpler to run, faster to configure, and delivers typo-tolerant full-text search out of the box with a single Docker container. The tradeoff is less advanced aggregation and analytics capability.\n\n### Upsert over check-then-insert for deduplication\nInstead of checking for duplicates before inserting, every job write uses `findOneAndUpdate` with `upsert: true` and a compound index on `externalId + source`. This is atomic, avoids race conditions in concurrent ingestion runs, and means deduplication is a side effect of the write operation rather than a separate step.\n\n### Auto-creating companies and skills\nWhen a job references a company or skill that doesn't exist yet, the system creates it on the fly using `findOrCreate`. This keeps ingestion fast and self-healing but means company records start with minimal data (name only). Enrichment can be added later as a separate pipeline."
-  },
-  {
-    "id": "readme-job-platform-api-5",
-    "title": "Job Platform API README: ⚖️ Tradeoffs",
-    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
-    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"⚖️ Tradeoffs\":\n### Cache invalidation via full reset\nAfter each ingestion run the entire Redis cache is reset rather than invalidating specific keys. This is simpler to implement and guarantees consistency, but it's a blunt instrument — it evicts valid cached responses for endpoints unrelated to the updated data. Tag-based cache invalidation would be more efficient at scale.\n\n---"
-  },
-  {
-    "id": "readme-job-platform-api-6",
-    "title": "Job Platform API README: 🏁 Getting Started",
-    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
-    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"🏁 Getting Started\":\n### 1. Clone the repository\n\n```bash\ngit clone https://github.com/seifbenkarim10/Job-Platform-API\ncd job-platform\n```\n\n### 2. Install dependencies\n\n```bash\nnpm install\n```\n\n### 3. Configure environment variables\n\n```bash\ncp .env.example .env\n```\n\n```env\nPORT=3001\nMONGODB_URI=mongodb://localhost:27018/job-platform\nREDIS_HOST=localhost\nREDIS_PORT=6379\nMEILISEARCH_HOST=http://localhost:7700\nMEILISEARCH_API_KEY=masterKey123\n```\n\n### 4. Start infrastructure\n\n```bash\ndocker compose up -d\n```\n\n### 5. Run the application\n\n```bash\nnpm run start:dev\n```\n\n### 6. Seed initial data\n\n```bash\n# trigger first ingestion\ncurl -X POST http://localhost:3001/api/v1/ingestion/run\n\n# index existing jobs in Meilisearch\ncurl -X POST http://localhost:3001/api/v1/search/reindex\n```\n\n---"
-  },
-  {
-    "id": "readme-job-platform-api-7",
-    "title": "Job Platform API README: 📡 API Reference",
-    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
-    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"📡 API Reference\":\n### Health\n```\nGET /api/v1/health\n```\n\n### Jobs\n\n| Method | Endpoint | Description |\n|---|---|---|\n| `GET` | `/api/v1/jobs` | List jobs with filters + pagination |\n| `GET` | `/api/v1/jobs/:id` | Get single job |\n| `POST` | `/api/v1/jobs` | Create a job manually |\n| `DELETE` | `/api/v1/jobs/:id` | Deactivate a job |\n\n#### Query Parameters\n\n| Parameter | Type | Description |\n|---|---|---|\n| `page` | number | Page number (default: 1) |\n| `limit` | number | Results per page (default: 20, max: 100) |\n| `search` | string | Full-text search |\n| `location` | string | Filter by location |\n| `isRemote` | boolean | Remote jobs only |\n| `type` | string | `full-time` `part-time` `contract` `freelance` `internship` |\n| `experienceLevel` | string | `junior` `mid` `senior` `lead` |\n| `salaryMin` | number | Minimum salary |\n| `salaryMax` | number | Maximum salary |\n\n### Search (Meilisearch-powered)\n\n| Method | Endpoint | Description |\n|---|---|---|\n| `GET` | `/api/v1/search/jobs` | Typo-tolerant full-text search |\n| `POST` | `/api/v1/search/reindex` | Reindex all jobs from MongoDB |\n\n#### Additional Parameters\n\n| Parameter | Type | Description |\n|---|---|---|\n| `q` | string | Full-text query (typo-tolerant) |\n| `skills` | string | Comma-separated e.g. `react,node` |\n| `company` | string | Filter by company name |\n\n### Ingestion\n\n| Method | Endpoint | Description |\n|---|---|---|\n| `POST` | `/api/v1/ingestion/run` | Queue full ingestion |\n| `POST` | `/api/v1/ingestion/run/:source` | Queue single source |\n| `GET` | `/api/v1/ingestion/status` | Queue status |\n\n**Sources:** `remotive` `arbeitnow` `remoteok` `wwr`\n\n### Companies"
-  },
-  {
-    "id": "readme-job-platform-api-8",
-    "title": "Job Platform API README: 📡 API Reference",
-    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
-    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"📡 API Reference\":\n| Method | Endpoint | Description |\n|---|---|---|\n| `GET` | `/api/v1/companies` | List all companies |\n| `GET` | `/api/v1/companies/:id` | Get single company |\n| `POST` | `/api/v1/companies` | Create a company |\n\n---"
-  },
-  {
-    "id": "readme-job-platform-api-9",
-    "title": "Job Platform API README: 📊 Queue Dashboard",
-    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
-    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"📊 Queue Dashboard\":\n```\nhttp://localhost:3001/queues\n```\n\nMonitor waiting, active, completed, and failed jobs in real time. Retry failed jobs directly from the UI.\n\n---"
-  },
-  {
-    "id": "readme-job-platform-api-10",
-    "title": "Job Platform API README: ⏱ Ingestion Schedule",
-    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
-    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"⏱ Ingestion Schedule\":\n| Trigger | Frequency |\n|---|---|\n| All sources | Every 6 hours |\n| Remotive | Every 2 hours (on the hour) |\n| RemoteOK | Every 2 hours (+15 min) |\n| Arbeitnow | Every 2 hours (+30 min) |\n| WeWorkRemotely | Every 2 hours (+45 min) |\n\nSources are staggered to avoid hitting external APIs simultaneously.\n\n---"
-  },
-  {
-    "id": "readme-job-platform-api-11",
-    "title": "Job Platform API README: 🗄 Data Model",
-    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
-    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"🗄 Data Model\":\n```typescript\nJob {\n  title, description\n  company: ObjectId    → Company { name, website, logo, location }\n  source:  ObjectId    → Source  { name, url, lastScrapedAt }\n  skills:  ObjectId[]  → Skill   { name, category }\n  location, isRemote, type, experienceLevel\n  salaryMin, salaryMax, salaryCurrency\n  applyUrl, externalId, isActive, postedAt\n}\n```\n\n---"
-  },
-  {
-    "id": "readme-job-platform-api-12",
-    "title": "Job Platform API README: 🔮 Future Improvements",
-    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
-    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"🔮 Future Improvements\":\n### Short term\n- **Authentication** — JWT-based user accounts with saved jobs, alerts, and personalized feeds\n- **Next.js frontend** — job board UI with search, filters, and job detail pages\n- **Deployment** — Dockerized production setup with CI/CD pipeline\n\n### Medium term\n- **NLP skill extraction** — extract skills from job descriptions automatically instead of relying on source tags\n- **Salary normalization** — convert all salaries to a common currency and annual frequency\n- **Company enrichment** — fetch logos, descriptions, and metadata for auto-created companies\n- **Tag-based cache invalidation** — invalidate only affected cache keys instead of full reset\n- **Webhook support** — notify external services when new jobs matching saved criteria arrive\n\n### Long term\n- **Job scoring** — rank jobs by relevance to a user's profile and preferences\n- **Market analytics** — trending skills, salary distributions, hiring velocity by company\n- **Email / Slack alerts** — notify users when new jobs match their saved filters\n- **BullMQ migration** — upgrade from Bull v3 for better TypeScript support and modern API\n- **Elasticsearch** — replace Meilisearch for advanced aggregations and analytics at scale\n\n---"
-  },
-  {
-    "id": "readme-job-platform-api-13",
-    "title": "Job Platform API README: 🧪 Scripts",
-    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
-    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"🧪 Scripts\":\n```bash\nnpm run start:dev      # development with hot reload\nnpm run build          # compile TypeScript\nnpm run start:prod     # run compiled build\nnpm run lint           # ESLint\nnpm run test           # unit tests\nnpm run test:e2e       # e2e tests\n```\n\n---"
-  },
-  {
-    "id": "readme-job-platform-api-14",
-    "title": "Job Platform API README: 📌 Roadmap",
-    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
-    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"📌 Roadmap\":\n- [x] Week 1 — Project setup + architecture\n- [x] Week 2 — Database schemas + core REST API\n- [x] Week 3 — Multi-source data ingestion pipeline\n- [x] Week 4 — Async queue system + cron scheduler\n- [x] Week 5 — Meilisearch integration + advanced search\n- [x] Week 6 — Redis caching + rate limiting + request logging\n- [ ] Week 7 — Authentication + user accounts\n- [ ] Week 8 — Next.js frontend\n- [ ] Week 9 — Deployment + DevOps\n\n---"
   },
   {
     "id": "readme-job-copilot-0",
@@ -340,5 +298,95 @@
     "title": "Auth Service README: Production Checklist",
     "url": "https://github.com/seifbenkarim10/auth-service",
     "text": "From the README of Auth Service (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/auth-service), section \"Production Checklist\":\n- [ ] Change `JWT_SECRET` to a strong random string (32+ chars)\n- [ ] Change `JWT_REFRESH_SECRET` to a different strong random string\n- [ ] Set `MONGODB_URI` to a secured MongoDB instance\n- [ ] Run behind a reverse proxy (nginx)\n- [ ] Enable HTTPS\n- [ ] Set `NODE_ENV=production`\n- [ ] Add rate limiting to `/auth/login` and `/auth/register`\n\n---"
+  },
+  {
+    "id": "readme-job-platform-api-0",
+    "title": "Job Platform API README: Overview",
+    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
+    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"Overview\":\nA scalable job aggregation and search platform built with **NestJS**, **MongoDB**, **Redis**, **Bull**, and **Meilisearch**. Automatically ingests real job listings from multiple sources, normalizes inconsistent data, deduplicates entries, and exposes a fast REST API with typo-tolerant full-text search, advanced filtering, async queue processing, and Redis caching.\n\n---"
+  },
+  {
+    "id": "readme-job-platform-api-1",
+    "title": "Job Platform API README: 🧭 Why I Built This",
+    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
+    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"🧭 Why I Built This\":\nJob hunting is fragmented. Listings are spread across dozens of platforms, each with different formats, missing fields, and duplicate entries. I wanted to build a system that:\n\n- **Aggregates** jobs from multiple sources into one unified API\n- **Normalizes** inconsistent data (different salary formats, job type strings, missing fields)\n- **Deduplicates** intelligently so the same job from two sources doesn't appear twice\n- **Searches** across everything in milliseconds with typo tolerance\n- **Scales** without blocking — ingestion runs in the background, not on the request cycle\n\nThis project is also a deliberate exercise in building production-style backend infrastructure: async queues, caching layers, search engines, and scheduler-driven pipelines — not just a CRUD API.\n\n---"
+  },
+  {
+    "id": "readme-job-platform-api-2",
+    "title": "Job Platform API README: 📡 System Overview",
+    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
+    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"📡 System Overview\":\n### Data Flow\n\n1. **Scheduler** fires a cron every 2–6 hours and adds a job to the Bull queue in Redis\n2. **Processor** picks up the job and calls the appropriate provider\n3. **Provider** fetches raw data from the external API or scrapes the RSS feed\n4. **Normalizer** maps the raw response to a unified `NormalizedJob` format\n5. **IngestionService** resolves company names and skill tags to MongoDB documents (creating them if they don't exist), then upserts the job using `externalId + source` as a deduplication key\n6. After saving, jobs are synced to **Meilisearch** for search indexing\n7. The **Redis cache** is invalidated so the next API request serves fresh data\n\n### Request Flow\n\n```\nGET /api/v1/search/jobs?q=backend&isRemote=true\n        ↓\n  ThrottlerGuard (rate limit check)\n        ↓\n  CacheInterceptor (Redis cache hit? → return immediately)\n        ↓ cache miss\n  SearchService.search()\n        ↓\n  Meilisearch query (< 5ms)\n        ↓\n  Response cached in Redis (TTL: 2 min)\n        ↓\n  Return paginated results with highlights\n```\n\n---"
+  },
+  {
+    "id": "readme-job-platform-api-3",
+    "title": "Job Platform API README: 🛠 Tech Stack",
+    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
+    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"🛠 Tech Stack\":\n| Layer | Technology | Why |\n|---|---|---|\n| Framework | NestJS | Modular, DI, decorators, production-ready |\n| Database | MongoDB + Mongoose | Flexible schema for inconsistent job data |\n| Search | Meilisearch | Typo tolerance, sub-5ms queries, easy setup |\n| Queue | Bull + Redis | Async ingestion, retries, exponential backoff |\n| Cache | Redis (cache-manager) | Fast repeated queries, reduced DB load |\n| Scheduler | @nestjs/schedule | Cron-based auto-ingestion |\n| Scraping | Playwright + fast-xml-parser | Headless browser + RSS parsing |\n| HTTP Client | Axios (@nestjs/axios) | Provider API calls |\n| Validation | class-validator | DTO validation with decorators |\n| Config | @nestjs/config | Environment-based configuration |\n\n---"
+  },
+  {
+    "id": "readme-job-platform-api-4",
+    "title": "Job Platform API README: ⚖️ Tradeoffs",
+    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
+    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"⚖️ Tradeoffs\":\n### MongoDB over PostgreSQL\nThe roadmap originally called for PostgreSQL. I switched to MongoDB because job data is inherently inconsistent — different sources return wildly different shapes. MongoDB's flexible schema handles missing fields, nested tags, and varying salary formats without migration overhead. The tradeoff is weaker relational integrity: company and skill references are ObjectIds without foreign key constraints.\n\n### Bull v3 over BullMQ\nBullMQ is the modern successor to Bull but requires a different NestJS adapter and has breaking API changes. Bull v3 is stable, well-documented, and integrates cleanly with `@nestjs/bull`. For this project's scope the features are equivalent. Migration to BullMQ is a clear future upgrade path.\n\n### Meilisearch over Elasticsearch\nElasticsearch is more powerful but operationally heavy — it needs significant memory and configuration. Meilisearch is simpler to run, faster to configure, and delivers typo-tolerant full-text search out of the box with a single Docker container. The tradeoff is less advanced aggregation and analytics capability.\n\n### Upsert over check-then-insert for deduplication\nInstead of checking for duplicates before inserting, every job write uses `findOneAndUpdate` with `upsert: true` and a compound index on `externalId + source`. This is atomic, avoids race conditions in concurrent ingestion runs, and means deduplication is a side effect of the write operation rather than a separate step.\n\n### Auto-creating companies and skills\nWhen a job references a company or skill that doesn't exist yet, the system creates it on the fly using `findOrCreate`. This keeps ingestion fast and self-healing but means company records start with minimal data (name only). Enrichment can be added later as a separate pipeline."
+  },
+  {
+    "id": "readme-job-platform-api-5",
+    "title": "Job Platform API README: ⚖️ Tradeoffs",
+    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
+    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"⚖️ Tradeoffs\":\n### Cache invalidation via full reset\nAfter each ingestion run the entire Redis cache is reset rather than invalidating specific keys. This is simpler to implement and guarantees consistency, but it's a blunt instrument — it evicts valid cached responses for endpoints unrelated to the updated data. Tag-based cache invalidation would be more efficient at scale.\n\n---"
+  },
+  {
+    "id": "readme-job-platform-api-6",
+    "title": "Job Platform API README: 🏁 Getting Started",
+    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
+    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"🏁 Getting Started\":\n### 1. Clone the repository\n\n```bash\ngit clone https://github.com/seifbenkarim10/Job-Platform-API\ncd job-platform\n```\n\n### 2. Install dependencies\n\n```bash\nnpm install\n```\n\n### 3. Configure environment variables\n\n```bash\ncp .env.example .env\n```\n\n```env\nPORT=3001\nMONGODB_URI=mongodb://localhost:27018/job-platform\nREDIS_HOST=localhost\nREDIS_PORT=6379\nMEILISEARCH_HOST=http://localhost:7700\nMEILISEARCH_API_KEY=masterKey123\n```\n\n### 4. Start infrastructure\n\n```bash\ndocker compose up -d\n```\n\n### 5. Run the application\n\n```bash\nnpm run start:dev\n```\n\n### 6. Seed initial data\n\n```bash\n# trigger first ingestion\ncurl -X POST http://localhost:3001/api/v1/ingestion/run\n\n# index existing jobs in Meilisearch\ncurl -X POST http://localhost:3001/api/v1/search/reindex\n```\n\n---"
+  },
+  {
+    "id": "readme-job-platform-api-7",
+    "title": "Job Platform API README: 📡 API Reference",
+    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
+    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"📡 API Reference\":\n### Health\n```\nGET /api/v1/health\n```\n\n### Jobs\n\n| Method | Endpoint | Description |\n|---|---|---|\n| `GET` | `/api/v1/jobs` | List jobs with filters + pagination |\n| `GET` | `/api/v1/jobs/:id` | Get single job |\n| `POST` | `/api/v1/jobs` | Create a job manually |\n| `DELETE` | `/api/v1/jobs/:id` | Deactivate a job |\n\n#### Query Parameters\n\n| Parameter | Type | Description |\n|---|---|---|\n| `page` | number | Page number (default: 1) |\n| `limit` | number | Results per page (default: 20, max: 100) |\n| `search` | string | Full-text search |\n| `location` | string | Filter by location |\n| `isRemote` | boolean | Remote jobs only |\n| `type` | string | `full-time` `part-time` `contract` `freelance` `internship` |\n| `experienceLevel` | string | `junior` `mid` `senior` `lead` |\n| `salaryMin` | number | Minimum salary |\n| `salaryMax` | number | Maximum salary |\n\n### Search (Meilisearch-powered)\n\n| Method | Endpoint | Description |\n|---|---|---|\n| `GET` | `/api/v1/search/jobs` | Typo-tolerant full-text search |\n| `POST` | `/api/v1/search/reindex` | Reindex all jobs from MongoDB |\n\n#### Additional Parameters\n\n| Parameter | Type | Description |\n|---|---|---|\n| `q` | string | Full-text query (typo-tolerant) |\n| `skills` | string | Comma-separated e.g. `react,node` |\n| `company` | string | Filter by company name |\n\n### Ingestion\n\n| Method | Endpoint | Description |\n|---|---|---|\n| `POST` | `/api/v1/ingestion/run` | Queue full ingestion |\n| `POST` | `/api/v1/ingestion/run/:source` | Queue single source |\n| `GET` | `/api/v1/ingestion/status` | Queue status |\n\n**Sources:** `remotive` `arbeitnow` `remoteok` `wwr`\n\n### Companies"
+  },
+  {
+    "id": "readme-job-platform-api-8",
+    "title": "Job Platform API README: 📡 API Reference",
+    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
+    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"📡 API Reference\":\n| Method | Endpoint | Description |\n|---|---|---|\n| `GET` | `/api/v1/companies` | List all companies |\n| `GET` | `/api/v1/companies/:id` | Get single company |\n| `POST` | `/api/v1/companies` | Create a company |\n\n---"
+  },
+  {
+    "id": "readme-job-platform-api-9",
+    "title": "Job Platform API README: 📊 Queue Dashboard",
+    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
+    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"📊 Queue Dashboard\":\n```\nhttp://localhost:3001/queues\n```\n\nMonitor waiting, active, completed, and failed jobs in real time. Retry failed jobs directly from the UI.\n\n---"
+  },
+  {
+    "id": "readme-job-platform-api-10",
+    "title": "Job Platform API README: ⏱ Ingestion Schedule",
+    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
+    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"⏱ Ingestion Schedule\":\n| Trigger | Frequency |\n|---|---|\n| All sources | Every 6 hours |\n| Remotive | Every 2 hours (on the hour) |\n| RemoteOK | Every 2 hours (+15 min) |\n| Arbeitnow | Every 2 hours (+30 min) |\n| WeWorkRemotely | Every 2 hours (+45 min) |\n\nSources are staggered to avoid hitting external APIs simultaneously.\n\n---"
+  },
+  {
+    "id": "readme-job-platform-api-11",
+    "title": "Job Platform API README: 🗄 Data Model",
+    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
+    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"🗄 Data Model\":\n```typescript\nJob {\n  title, description\n  company: ObjectId    → Company { name, website, logo, location }\n  source:  ObjectId    → Source  { name, url, lastScrapedAt }\n  skills:  ObjectId[]  → Skill   { name, category }\n  location, isRemote, type, experienceLevel\n  salaryMin, salaryMax, salaryCurrency\n  applyUrl, externalId, isActive, postedAt\n}\n```\n\n---"
+  },
+  {
+    "id": "readme-job-platform-api-12",
+    "title": "Job Platform API README: 🔮 Future Improvements",
+    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
+    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"🔮 Future Improvements\":\n### Short term\n- **Authentication** — JWT-based user accounts with saved jobs, alerts, and personalized feeds\n- **Next.js frontend** — job board UI with search, filters, and job detail pages\n- **Deployment** — Dockerized production setup with CI/CD pipeline\n\n### Medium term\n- **NLP skill extraction** — extract skills from job descriptions automatically instead of relying on source tags\n- **Salary normalization** — convert all salaries to a common currency and annual frequency\n- **Company enrichment** — fetch logos, descriptions, and metadata for auto-created companies\n- **Tag-based cache invalidation** — invalidate only affected cache keys instead of full reset\n- **Webhook support** — notify external services when new jobs matching saved criteria arrive\n\n### Long term\n- **Job scoring** — rank jobs by relevance to a user's profile and preferences\n- **Market analytics** — trending skills, salary distributions, hiring velocity by company\n- **Email / Slack alerts** — notify users when new jobs match their saved filters\n- **BullMQ migration** — upgrade from Bull v3 for better TypeScript support and modern API\n- **Elasticsearch** — replace Meilisearch for advanced aggregations and analytics at scale\n\n---"
+  },
+  {
+    "id": "readme-job-platform-api-13",
+    "title": "Job Platform API README: 🧪 Scripts",
+    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
+    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"🧪 Scripts\":\n```bash\nnpm run start:dev      # development with hot reload\nnpm run build          # compile TypeScript\nnpm run start:prod     # run compiled build\nnpm run lint           # ESLint\nnpm run test           # unit tests\nnpm run test:e2e       # e2e tests\n```\n\n---"
+  },
+  {
+    "id": "readme-job-platform-api-14",
+    "title": "Job Platform API README: 📌 Roadmap",
+    "url": "https://github.com/seifbenkarim10/Job-Platform-API",
+    "text": "From the README of Job Platform API (Seif Ben Karim's personal open-source project, https://github.com/seifbenkarim10/Job-Platform-API), section \"📌 Roadmap\":\n- [x] Week 1 — Project setup + architecture\n- [x] Week 2 — Database schemas + core REST API\n- [x] Week 3 — Multi-source data ingestion pipeline\n- [x] Week 4 — Async queue system + cron scheduler\n- [x] Week 5 — Meilisearch integration + advanced search\n- [x] Week 6 — Redis caching + rate limiting + request logging\n- [ ] Week 7 — Authentication + user accounts\n- [ ] Week 8 — Next.js frontend\n- [ ] Week 9 — Deployment + DevOps\n\n---"
   }
 ]

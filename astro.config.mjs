@@ -1,6 +1,7 @@
 import { defineConfig } from "astro/config";
 
-// Set this to the final address (e.g. "https://yourname.dev") for canonical and social links.
+// The public address: used for canonical URLs, social previews, the sitemap and robots.txt.
+// Keep it in step with SITE in scripts/build-knowledge.ts.
 export default defineConfig({
-  site: "https://seif-portfolio.seifbenkarim10.workers.dev",
+  site: "https://www.seifbenkarim.com",
 });

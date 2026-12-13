@@ -5,8 +5,15 @@ import { profile } from "../data/profile";
 interface Props {
   title?: string;
   description?: string;
-  /** Path of a social preview image under public/, e.g. "/photo.webp". */
+  /** Social preview image under public/. Defaults to the 1200×630 card. */
   image?: string;
+  imageAlt?: string;
+  /** Image to preload because it is visible on first paint (e.g. the hero portrait). */
+  preloadImage?: string;
+  /** "article" for case studies, "website" otherwise. */
+  type?: "website" | "article";
+  /** Structured data (schema.org), rendered as JSON-LD. */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** Keep the page out of search engines (private pages such as /stats). */
   noindex?: boolean;
 }
@@ -14,11 +21,16 @@ interface Props {
 const {
   title = `${profile.name} | ${profile.role}`,
   description = `${profile.headline} ${profile.availability}.`,
-  image,
+  image = "/og.png",
+  imageAlt = `${profile.name}, ${profile.role}`,
+  preloadImage,
+  type = "website",
+  jsonLd,
   noindex = false,
 } = Astro.props;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
-const imageUrl = image && Astro.site ? new URL(image, Astro.site).href : image;
+const imageUrl = Astro.site ? new URL(image, Astro.site).href : image;
+const isCard = image === "/og.png";
 ---
 
 <!doctype html>
@@ -28,21 +40,28 @@ const imageUrl = image && Astro.site ? new URL(image, Astro.site).href : image;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="author" content={profile.name} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-    {canonical && <link rel="canonical" href={canonical} />}
-    <meta property="og:type" content="website" />
+    {canonical && !noindex && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={profile.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
-    {imageUrl && <meta property="og:image" content={imageUrl} />}
-    {imageUrl && <meta property="og:image:alt" content={`Portrait of ${profile.name}`} />}
-    <meta name="twitter:card" content="summary" />
-    {imageUrl && <meta name="twitter:image" content={imageUrl} />}
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:alt" content={imageAlt} />
+    {isCard && <meta property="og:image:width" content="1200" />}
+    {isCard && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content={isCard ? "summary_large_image" : "summary"} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0c0a09" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    {image && <link rel="preload" as="image" href={image} fetchpriority="high" />}
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />}
     <script is:inline>
       // Apply the saved theme before paint to avoid a flash.
       (function () {

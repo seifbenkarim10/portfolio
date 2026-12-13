@@ -18,14 +18,28 @@ Astro 7 requires Node >= 22.23, so the scripts run Astro on Bun (`bun --bun`).
 
 ## Edit content
 
-All text lives in `src/data/profile.ts` (profile, services, projects, experience, skills).
-Colors are the CSS variables at the top of `src/styles/global.css`.
+All text lives in `src/data/`:
+- `profile.ts`: profile, impact figures, services, projects, experience, skills
+- `case-studies.ts`: the `/work/<slug>` pages (overview, architecture diagrams, implementation,
+  challenges, results, screenshots, and a "what's done and what isn't" status list)
 
-Optional files in `public/`, picked up on the next build:
-- `photo.webp` (or `.jpg` / `.png`): square portrait, shown in the hero and used as the social preview image
-- `cv.pdf`: adds a "Download CV" button. Use a version without phone number and date of birth.
+Colors are the CSS variables at the top of `src/styles/global.css`. Architecture diagrams are plain
+data rendered by `src/components/Diagram.astro` (no diagram library).
 
-After editing `profile.ts`, refresh the assistant's knowledge too: see "Update the knowledge" below.
+Files in `public/`:
+- `photo.webp` (or `.jpg` / `.png`): square portrait, shown in the hero and on the social card
+- `cv.pdf` and `og.png`: generated, see below. The "Download CV" buttons appear when `cv.pdf` exists.
+- `work/boutique/*.webp`: client screenshots, brand name blurred
+
+After editing the data, regenerate what depends on it:
+
+```sh
+bun run knowledge   # the assistant's knowledge (see "Update the knowledge" below)
+bun run assets      # public/cv.pdf (one-page, ATS-friendly) and public/og.png (1200×630 social card)
+```
+
+`bun run assets` uses a locally installed Chrome or Edge in headless mode (set `CHROME_PATH` if it
+isn't found). Check the CV's page count after big edits: it is laid out to fit one A4 page.
 
 ## AI assistant (RAG)
 
@@ -118,7 +132,9 @@ bun run deploy
 The vector index fills itself: see "Update the knowledge" below.
 
 Update `site` in `astro.config.mjs` and `SITE` in `scripts/build-knowledge.ts` to the final
-address. A custom domain can be added later in the Cloudflare dashboard (Worker → Settings → Domains).
+address. `site` also sets the addresses in `/sitemap.xml` and `/robots.txt`, which are generated at
+build time (`src/pages/sitemap.xml.ts`, `src/pages/robots.txt.ts`); add new public pages to `PAGES`
+in the sitemap file. Unknown paths show `src/pages/404.astro`. A custom domain can be added later in the Cloudflare dashboard (Worker → Settings → Domains).
 
 To deploy on every push instead, connect the GitHub repo in the Cloudflare dashboard
 (Workers & Pages → the Worker → Settings → Build) with the deploy command `bun run deploy`.
