@@ -258,7 +258,7 @@ export const skills = [
   { group: "AI engineering", items: ["RAG", "LangChain", "OpenAI API", "Embeddings & vector search", "Qdrant", "Ollama", "Cloudflare Vectorize"] },
   { group: "Frontend", items: ["React", "Next.js", "Angular", "TanStack Start", "Tailwind CSS"] },
   { group: "Infrastructure", items: ["Docker", "Kafka", "Cloudflare Workers", "Supabase", "GitHub Actions"] },
-  { group: "Testing", items: ["Vitest", "Bun test", "Playwright", "pgTAP"] },
+  { group: "Testing", items: ["Vitest", "Playwright", "Cypress"] },
 ];
 
 export const education = [

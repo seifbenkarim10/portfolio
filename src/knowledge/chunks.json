@@ -201,7 +201,7 @@
     "id": "skills",
     "title": "Skills",
     "url": "https://www.seifbenkarim.com/#skills",
-    "text": "Technical skills of Seif Ben Karim:\n- Backend: Node.js, NestJS, TypeScript, REST APIs, Microservices, Bull queues, Java / Spring Boot, Python (scripts)\n- Databases & search: MongoDB, Aggregation pipelines, PostgreSQL, Row-level security, Redis, Meilisearch\n- AI engineering: RAG, LangChain, OpenAI API, Embeddings & vector search, Qdrant, Ollama, Cloudflare Vectorize\n- Frontend: React, Next.js, Angular, TanStack Start, Tailwind CSS\n- Infrastructure: Docker, Kafka, Cloudflare Workers, Supabase, GitHub Actions\n- Testing: Vitest, Bun test, Playwright, pgTAP"
+    "text": "Technical skills of Seif Ben Karim:\n- Backend: Node.js, NestJS, TypeScript, REST APIs, Microservices, Bull queues, Java / Spring Boot, Python (scripts)\n- Databases & search: MongoDB, Aggregation pipelines, PostgreSQL, Row-level security, Redis, Meilisearch\n- AI engineering: RAG, LangChain, OpenAI API, Embeddings & vector search, Qdrant, Ollama, Cloudflare Vectorize\n- Frontend: React, Next.js, Angular, TanStack Start, Tailwind CSS\n- Infrastructure: Docker, Kafka, Cloudflare Workers, Supabase, GitHub Actions\n- Testing: Vitest, Playwright, Cypress"
   },
   {
     "id": "education-languages",
