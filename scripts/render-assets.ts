@@ -54,7 +54,7 @@ const cvProjects = [
   },
   {
     title: "Job Platform API (open source)",
-    text: "NestJS service ingesting job listings from five sources through a Bull/Redis queue with retries and staggered schedules; idempotent upserts into MongoDB; typo-tolerant Meilisearch search and Redis response caching.",
+    text: "NestJS service ingesting job listings from five sources through a Bull/Redis queue with retries and staggered schedules; deduplicated upserts into MongoDB; typo-tolerant Meilisearch search and Redis response caching.",
     stack: byslug("job-platform-api").stack,
     link: bare(byslug("job-platform-api").github!),
   },
@@ -89,10 +89,10 @@ const cvHtml = `<!doctype html>
 <body>
   <h1>${esc(profile.name)}</h1>
   <p class="title">Backend Engineer | Node.js, NestJS, MongoDB, AI/LLM</p>
-  <p class="contact">${esc(profile.location)} (open to remote) | ${esc(profile.email)} | ${bare(profile.linkedin)} | ${bare(profile.github)} | ${SITE}</p>
+  <p class="contact">${esc(profile.location)} | ${esc(profile.email)} | ${bare(profile.linkedin)} | ${bare(profile.github)} | ${SITE}</p>
 
   <h2>Summary</h2>
-  <p>Backend engineer with over two years of professional experience building NestJS microservices, MongoDB data processing and RAG-based AI features in TypeScript. Cut a legacy module's response time from up to 20 s to about 3.5 s by rewriting it as a NestJS microservice built on MongoDB aggregation pipelines, now in production. Also builds full-stack products with React and Next.js, and runs a production e-commerce site for a freelance client. Open to remote backend and AI engineering roles.</p>
+  <p>Backend engineer with over two years of professional experience building NestJS microservices, MongoDB data processing and AI features in TypeScript, and contributed to an AI assistant now in production. Cut a legacy module's response time from up to 20 s to about 3.5 s by rewriting it as a NestJS microservice built on MongoDB aggregation pipelines, now in production. Also builds full-stack products with React and Next.js, and runs a production e-commerce site for a freelance client. Open to software engineering roles (backend, full-stack or AI) and to freelance projects.</p>
 
   <h2>Skills</h2>
   <div class="skills">

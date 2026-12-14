@@ -25,6 +25,12 @@ const site = Astro.site?.href ?? "";
 const url = new URL(Astro.url.pathname, site || "http://localhost").href;
 
 const hasDemo = !!c.screenshots?.length || c.cover.type === "image" || c.tryAssistant;
+// Desktop and phone screenshots are shown as two groups, each in its own grid.
+const indexed = (c.screenshots ?? []).map((s, index) => ({ ...s, index }));
+const shotGroups = [
+  { title: "On desktop", mobile: false, items: indexed.filter((s) => !s.mobile) },
+  { title: "On a phone", mobile: true, items: indexed.filter((s) => s.mobile) },
+].filter((g) => g.items.length);
 const toc = [
   { id: "overview", label: "Overview" },
   { id: "problem", label: "Problem & objectives" },
@@ -192,14 +198,21 @@ const jsonLd = [
             <section id="demo">
               <h2>{c.screenshots?.length ? "Screenshots" : "Demo"}</h2>
               {c.screenshots?.length ? (
-                <div class="shots">
-                  {c.screenshots.map((s) => (
-                    <figure class:list={["shot", { "shot-mobile": s.mobile }]}>
-                      <img src={s.src} alt={s.alt} width={s.width} height={s.height} loading="lazy" decoding="async" />
-                      <figcaption>{s.caption}</figcaption>
-                    </figure>
-                  ))}
-                </div>
+                shotGroups.map((g) => (
+                  <div class="shot-group">
+                    {shotGroups.length > 1 && <h3 class="shot-group-title">{g.title}</h3>}
+                    <div class:list={["shots", { "shots-mobile": g.mobile }]}>
+                      {g.items.map((s) => (
+                        <figure class:list={["shot", { "shot-mobile": s.mobile, "shot-wide": s.wide }]}>
+                          <button class="shot-open" type="button" data-shot={s.index} aria-label={`Enlarge: ${s.caption}`}>
+                            <img src={s.src} alt={s.alt} width={s.width} height={s.height} loading="lazy" decoding="async" />
+                          </button>
+                          <figcaption>{s.caption}</figcaption>
+                        </figure>
+                      ))}
+                    </div>
+                  </div>
+                ))
               ) : (
                 c.cover.type === "image" && (
                   <figure class="shot shot-mobile">
@@ -235,7 +248,7 @@ const jsonLd = [
 
           <section class="case-cta card">
             <h2>Interested in working together?</h2>
-            <p>I'm open to remote backend roles and freelance projects.</p>
+            <p>I'm open to new roles and to freelance projects.</p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="/#contact">Contact me <span aria-hidden="true">→</span></a>
               {c.github && (
@@ -264,8 +277,49 @@ const jsonLd = [
   <SiteFooter />
   <ChatWidget photo={photo} />
 
+  {!!c.screenshots?.length && (
+    <dialog class="lightbox" aria-label="Screenshot viewer">
+      <figure>
+        <img src="" alt="" />
+        <figcaption></figcaption>
+      </figure>
+      <button class="lightbox-btn lightbox-close" type="button" aria-label="Close">&times;</button>
+      <button class="lightbox-btn lightbox-prev" type="button" aria-label="Previous screenshot">&lsaquo;</button>
+      <button class="lightbox-btn lightbox-next" type="button" aria-label="Next screenshot">&rsaquo;</button>
+    </dialog>
+  )}
+
   <script>
     import { initSite } from "../../scripts/site";
     initSite();
+
+    // Click-to-enlarge viewer for the screenshot gallery, in data order.
+    const dialog = document.querySelector<HTMLDialogElement>(".lightbox");
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>(".shot-open")].sort(
+      (a, b) => Number(a.dataset.shot) - Number(b.dataset.shot),
+    );
+    if (dialog && buttons.length) {
+      const img = dialog.querySelector("img")!;
+      const caption = dialog.querySelector("figcaption")!;
+      let current = 0;
+      const show = (i: number) => {
+        current = (i + buttons.length) % buttons.length;
+        const thumb = buttons[current].querySelector("img")!;
+        img.src = thumb.currentSrc || thumb.src;
+        img.alt = thumb.alt;
+        dialog.classList.toggle("is-mobile", !!buttons[current].closest(".shot-mobile"));
+        caption.textContent = `${buttons[current].closest("figure")?.querySelector("figcaption")?.textContent ?? ""} · ${current + 1} / ${buttons.length}`;
+      };
+      buttons.forEach((b, i) => b.addEventListener("click", () => { show(i); dialog.showModal(); }));
+      dialog.querySelector(".lightbox-close")!.addEventListener("click", () => dialog.close());
+      dialog.querySelector(".lightbox-prev")!.addEventListener("click", () => show(current - 1));
+      dialog.querySelector(".lightbox-next")!.addEventListener("click", () => show(current + 1));
+      dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+      dialog.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") show(current - 1);
+        if (e.key === "ArrowRight") show(current + 1);
+      });
+      dialog.addEventListener("close", () => buttons[current].focus());
+    }
   </script>
 </Base>

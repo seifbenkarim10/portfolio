@@ -2066,29 +2066,176 @@ footer a:hover {
   margin-top: 0.85rem;
   color: var(--muted);
 }
+/* Gallery: desktop shots two per row, phone shots three per row; click to enlarge */
+.shot-group + .shot-group {
+  margin-top: 2rem;
+}
+.shot-group-title {
+  margin: 1.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
 .shots {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem 1.25rem;
-  margin-top: 1.25rem;
+  gap: 1.25rem 1rem;
+  align-items: start;
+  margin-top: 0.9rem;
+}
+.shots-mobile {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+/* On small screens each group becomes a swipeable row with the next shot peeking in */
+@media (max-width: 700px) {
+  .shots {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 86%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding: 0.25rem 0.1rem 0.75rem;
+  }
+  .shots::-webkit-scrollbar {
+    display: none;
+  }
+  .shots-mobile {
+    grid-template-columns: none;
+    grid-auto-columns: 58%;
+  }
+  .shot {
+    scroll-snap-align: start;
+  }
+  .shot-group-title::after {
+    content: " · swipe";
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: none;
+  }
 }
 .shot {
   margin: 0;
 }
-.shot:not(.shot-mobile) {
+.shot-wide {
   grid-column: 1 / -1;
 }
+.shot-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  cursor: zoom-in;
+}
 .shot img {
+  display: block;
   width: 100%;
   height: auto;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
   box-shadow: var(--shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.shot-open:hover img {
+  transform: translateY(-2px);
 }
 .shot-mobile img {
-  max-width: 300px;
+  max-width: 260px;
   margin-inline: auto;
+}
+.lightbox {
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  max-height: none;
+  margin: 0;
+  padding: 3.5rem 4.5rem 1.5rem;
+  border: 0;
+  background: transparent;
+  color: #fff;
+}
+.lightbox::backdrop {
+  background: rgb(12 10 9 / 0.88);
+}
+.lightbox figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  height: 100%;
+  margin: 0;
+}
+.lightbox img {
+  max-width: 100%;
+  max-height: calc(100vh - 7rem);
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.5);
+}
+.lightbox figcaption {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+.lightbox-btn {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.lightbox-btn:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+.lightbox-close {
+  top: 0.9rem;
+  right: 0.9rem;
+}
+.lightbox-prev,
+.lightbox-next {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.lightbox-prev {
+  left: 0.9rem;
+}
+.lightbox-next {
+  right: 0.9rem;
+}
+@media (max-width: 700px) {
+  .lightbox {
+    padding: 3.5rem 0.75rem 4.5rem;
+  }
+  .lightbox-prev,
+  .lightbox-next {
+    top: auto;
+    bottom: 1rem;
+    transform: none;
+  }
+  .lightbox-prev {
+    left: calc(50% - 3.25rem);
+  }
+  .lightbox-next {
+    right: calc(50% - 3.25rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shot img {
+    transition: none;
+  }
 }
 #demo > .shot {
   margin-top: 1.25rem;
@@ -2157,7 +2304,7 @@ footer a:hover {
 }
 .case-next-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   gap: 1.25rem;
   margin-top: 1.25rem;
 }
@@ -2260,4 +2407,34 @@ footer a:hover {
     top: -1.3rem;
     transform: translateX(-50%);
   }
+}
+
+/* Four featured case studies: two columns on wide screens */
+.featured {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 1000px) {
+  .featured {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-width: 1001px) {
+  .featured .cover {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* "Show more" projects */
+.more-toggle {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.75rem;
+}
+.project-image {
+  width: calc(100% + 3.2rem);
+  max-width: none;
+  height: auto;
+  margin: -1.6rem -1.6rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--radius) var(--radius) 0 0;
 }

@@ -10,7 +10,7 @@ export const profile = {
   email: "seifbenkarim10@gmail.com",
   linkedin: "https://www.linkedin.com/in/seif-ben-karim-b169a6215",
   github: "https://github.com/seifbenkarim10", // hidden while empty
-  availability: "Open to remote backend roles and freelance projects",
+  availability: "Open to new roles and freelance projects",
   headline: "Backend Engineer building scalable systems and AI-powered applications.",
   stackLine: ["Node.js", "NestJS", "MongoDB", "AI / RAG"],
   intro:
@@ -30,10 +30,10 @@ export const impact = [
     href: "/work/backend-performance-migration/",
   },
   {
-    value: "Live RAG",
-    label: "AI assistant on this site",
-    text: "Multilingual retrieval over my projects, streamed answers, rate limits and an answer cache. You can try it.",
-    href: "/work/rag-portfolio-assistant/",
+    value: "AI in production",
+    label: "Assistant on a telecom platform",
+    text: "Part of the team behind an assistant that answers questions about platform data and performs actions through approved APIs, within each user's permissions.",
+    href: "/work/roam-smart-rag-chatbot/",
   },
   {
     value: "5 sources",
@@ -45,7 +45,7 @@ export const impact = [
     value: "3 languages",
     label: "E-commerce in production",
     text: "A French, English and Arabic shop with a two-factor admin and prices recomputed in the database.",
-    href: "/work/trilingual-ecommerce-boutique/",
+    href: "/work/artisan-ecommerce-platform/",
   },
 ];
 
@@ -105,9 +105,14 @@ export type Project = {
   points: string[];
   stack: string[];
   link?: string;
+  /** Optional screenshot under public/work/projects/ (real captures only). */
+  image?: { src: string; alt: string; width: number; height: number };
 };
 
-/** Smaller projects, listed compactly under the case studies. */
+/** How many projects show before the "Show more" button. */
+export const PROJECTS_VISIBLE = 4;
+
+/** Smaller projects, listed compactly under the case studies (first ones shown first). */
 export const projects: Project[] = [
   {
     title: "Job Copilot",
@@ -137,6 +142,37 @@ export const projects: Project[] = [
     link: "https://github.com/seifbenkarim10/auth-service",
   },
   {
+    title: "Jira-style project management app",
+    context: "Internal platform · Roam Smart",
+    kind: "Professional",
+    summary: "In-house project and issue tracker, similar to Jira, used by the company's teams.",
+    points: [
+      "Developed features across the Next.js frontend and NestJS backend, with MongoDB",
+      "Maintained the app in production: bug fixes, improvements and support",
+    ],
+    stack: ["Next.js", "NestJS", "TypeScript", "MongoDB"],
+  },
+  {
+    title: "Contract management service",
+    context: "Roam Smart",
+    kind: "Professional",
+    summary: "Contract management platform with milestone-based workflows and digital signing.",
+    points: ["Node.js and React application with milestone workflows and DocuSign e-signatures"],
+    stack: ["Node.js", "React", "MongoDB", "REST APIs", "DocuSign"],
+  },
+  {
+    title: "Telecom document automation",
+    context: "Roam Smart",
+    kind: "Professional",
+    summary:
+      "Automatic conversion of the standard documents telecom operators exchange into the XML format the automation pipeline expects.",
+    points: [
+      "Extracts operator data from several industry-standard document types",
+      "Generates the correct XML so downstream automation runs without manual input",
+    ],
+    stack: ["TypeScript", "MongoDB", "XML", "Document parsing"],
+  },
+  {
     title: "Small-business website starter",
     context: "Reusable base for my freelance projects · Tested locally",
     kind: "Freelance",
@@ -148,6 +184,17 @@ export const projects: Project[] = [
       "Bot protection (Turnstile + per-IP rate limiting) on every public form",
     ],
     stack: ["TypeScript", "TanStack Start", "PostgreSQL", "pgTAP", "Vitest", "GitHub Actions"],
+  },
+  {
+    title: "End-to-end testing proof of concept",
+    context: "SaaS platform · Roam Smart",
+    kind: "Professional",
+    summary: "Proof of concept introducing Playwright to test the company's SaaS platform end to end.",
+    points: [
+      "Automated key user journeys across the platform's modules in a real browser",
+      "Evaluated Playwright as the team's end-to-end testing framework",
+    ],
+    stack: ["Playwright", "TypeScript"],
   },
   {
     title: "Application monitoring agent",
@@ -172,14 +219,14 @@ export const experience = [
     place: "Tunis",
     points: [
       "Rewrote a slow Spring Boot data collection and transformation module as a NestJS microservice built on MongoDB aggregation pipelines: response time down from up to 20 s to about 3.5 s in benchmarks, and faster still in production, where it replaced the old service",
-      "Designed and built an AI chatbot microservice with a RAG architecture (LangChain, OpenAI API, Qdrant), including generation of MongoDB aggregation queries from plain-English requests",
+      "Contributed, as part of a team, to an AI assistant now in production that answers questions about platform data and performs actions through approved REST APIs, within each user's permissions (NestJS, LangChain, LLM APIs, MongoDB, Redis)",
       "Developed backend microservices and REST APIs in NestJS and TypeScript, plus Python scripts for data processing",
       "Developed and maintained the company's internal Jira-style project management app in production (Next.js, NestJS, MongoDB)",
-      "Automated the conversion of operators' IR.21 roaming data into the XML required by the automation pipeline",
+      "Automated the conversion of standard telecom operator documents into the XML required by the automation pipeline",
       "Built a contract management service with milestone workflows and DocuSign e-signatures (Node.js, React)",
       "Built a Playwright proof of concept for end-to-end testing of the company's SaaS platform",
     ],
-    stack: ["NestJS", "TypeScript", "MongoDB", "LangChain", "OpenAI API", "Qdrant", "Kafka", "Next.js"],
+    stack: ["NestJS", "TypeScript", "MongoDB", "LangChain", "LLM APIs", "Redis", "Kafka", "Next.js"],
   },
   {
     role: "Freelance Full-Stack Developer",

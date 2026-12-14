@@ -58,7 +58,7 @@ ${included.map((i) => `- ${i}`).join("\n")}
 How a freelance project runs:
 ${workSteps.map((w, i) => `${i + 1}. ${w.title}: ${w.text}`).join("\n")}
 Prices: every project is priced after a short conversation about the client's needs; there is no public price list.
-Recent client project: the trilingual e-commerce boutique (case study at ${SITE}/work/trilingual-ecommerce-boutique/).`,
+Recent client project: an e-commerce platform for an artisan brand, in French, English and Arabic (case study at ${SITE}/work/artisan-ecommerce-platform/).`,
 );
 
 for (const p of projects) {

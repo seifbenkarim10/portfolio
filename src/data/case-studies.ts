@@ -10,7 +10,7 @@ export type Cover =
   | { type: "bars"; items: { label: string; seconds: number; value: string }[] }
   | { type: "flow"; steps: string[] };
 
-export type Screenshot = { src: string; alt: string; caption: string; width: number; height: number; mobile?: boolean };
+export type Screenshot = { src: string; alt: string; caption: string; width: number; height: number; mobile?: boolean; /** Span the full gallery width (dense UI that is unreadable at half width). */ wide?: boolean };
 
 export type StatusState = "Done" | "Partial" | "Not yet";
 
@@ -66,7 +66,7 @@ export const caseStudies: CaseStudy[] = [
     overview:
       "At Roam Smart, a telecom roaming software company, one backend module collected data from MongoDB and transformed it into the shape the platform needed. Written in Java with Spring Boot, it took up to 20 seconds to answer, depending on the operation. I rewrote it as a NestJS microservice that does the collection and transformation inside MongoDB with aggregation pipelines. It answered in about 3.5 seconds in my benchmarks, then replaced the old module in production, where it runs faster still.",
     problem: [
-      "Depending on the operation, users of the platform waited up to 20 seconds for this module to respond.",
+      "Depending on the operation, the legacy module took up to 20 seconds to respond.",
       "In the Spring Boot version, the data was collected and then transformed in application code, so the service did work that the database is built to do next to the data.",
     ],
     objectives: [
@@ -134,6 +134,103 @@ export const caseStudies: CaseStudy[] = [
         state: "Not yet",
         note: "The figures above are local benchmarks; production is faster, but I don't have numbers I can publish.",
       },
+    ],
+  },
+
+  {
+    slug: "roam-smart-rag-chatbot",
+    title: "AI assistant for a telecom platform",
+    kind: "Professional",
+    context: "Roam Smart · Team project · In production",
+    summary:
+      "An AI assistant, built by a team I was part of, that lets users of a telecom platform ask questions about their data and carry out actions in plain language, always within their permissions.",
+    description:
+      "Case study: a production AI assistant that answers questions about platform data and performs actions through approved APIs, within each user's permissions.",
+    highlight: { value: "In production", label: "answers questions and performs actions" },
+    cover: {
+      type: "flow",
+      steps: ["Question or request", "Understand the intent", "Check permissions", "Fetch data or call an approved action", "Answer or confirm"],
+    },
+    stack: ["NestJS", "TypeScript", "LangChain", "LLM APIs", "MongoDB", "Redis"],
+    note: "This is a team project on my employer's private platform, so this page stays at a high level: no code, data, screenshots or internal details.",
+    overview:
+      "Roam Smart's platform covers many modules, and its users wanted a faster way to get answers and get things done than navigating screens. The team built an AI assistant inside the platform: users ask a question or make a request in plain language, and the assistant either answers from their own data or carries out the action through the platform's existing APIs. It only ever sees and does what the user is allowed to. The assistant is in production.",
+    problem: [
+      "Finding a figure or completing a routine task meant knowing where to look in a large platform.",
+      "An assistant in that position has to be trustworthy: exact with numbers, honest when it doesn't know, and never a way around a user's permissions.",
+    ],
+    objectives: [
+      "Answer questions in plain language from the platform's own, current data",
+      "Let users trigger actions without leaving the conversation",
+      "Respect each user's permissions for both data and actions",
+      "Keep answers accurate and limit hallucinations",
+    ],
+    diagrams: [
+      {
+        title: "How a request is handled",
+        caption: "A simplified view: requests are understood in layers, checked against permissions, then answered from data or turned into an approved action.",
+        stages: [
+          { title: "Ask", nodes: [{ label: "Question or request", detail: "in plain language" }] },
+          { title: "Understand", nodes: [{ label: "Layered classification", detail: "what the request is about and what it needs" }] },
+          { title: "Guard", nodes: [{ label: "Permissions", detail: "only the user's data and allowed actions" }] },
+          { title: "Act", nodes: [{ label: "Data", detail: "context computed from the platform's database" }, { label: "Actions", detail: "approved REST APIs of the platform" }] },
+          { title: "Reply", nodes: [{ label: "Answer or confirmation", detail: "grounded in real data or the action's result" }] },
+        ],
+      },
+    ],
+    contribution:
+      "I was one of the engineers on the team. I worked on the backend of the assistant: how requests are understood and routed, how the context is built from the platform's data, caching, and testing the quality of the answers.",
+    implementation: [
+      {
+        title: "Requests understood in layers",
+        text: "Each request goes through several classification steps that narrow down what it is about and what it needs, which keeps every decision small and reliable.",
+      },
+      {
+        title: "Answers from real data",
+        text: "Context comes from the platform's own database at the moment of the question, so answers reflect current, exact figures.",
+      },
+      {
+        title: "Actions through approved APIs",
+        text: "When a request is an action, the assistant calls one of the platform's specified REST APIs instead of acting freely, so it can only do what the platform already allows.",
+      },
+    ],
+    ai: [
+      {
+        title: "Quality testing and corrections",
+        text: "We tested the assistant with questions across the platform and corrected the cases where it confused one subject with another or invented an answer.",
+      },
+      {
+        title: "Choosing the right model",
+        text: "Models were compared on the same questions; a lighter model handles calculations and figures, and a stronger one handles complex contexts, where it hallucinated less.",
+      },
+      {
+        title: "Speed and cost",
+        text: "Caching repeated work and using the lighter model where it is enough keep the assistant responsive and its costs under control.",
+      },
+    ],
+    challenges: [
+      {
+        challenge: "Similar-looking subjects led to confused answers.",
+        solution: "Layered classification, refined through testing and corrections.",
+      },
+      {
+        challenge: "An assistant that can act must not bypass permissions.",
+        solution: "Permissions are checked for data and actions alike, and actions go only through approved APIs.",
+      },
+      {
+        challenge: "Wrong figures would destroy trust.",
+        solution: "Figures come from the database, and complex questions go to the model that hallucinated least.",
+      },
+    ],
+    results: [
+      "In production on the company's platform",
+      "Users get answers and complete actions from one conversation",
+      "Fewer confusions and hallucinations after testing and correction",
+    ],
+    status: [
+      { item: "Answers from platform data, actions through approved APIs, permission checks", state: "Done" },
+      { item: "In production", state: "Done" },
+      { item: "Published metrics", state: "Not yet" },
     ],
   },
 
@@ -318,8 +415,8 @@ export const caseStudies: CaseStudy[] = [
         text: "@nestjs/schedule enqueues jobs: each source every two hours at staggered minutes so APIs aren't hit at once, and a full run every six hours. Bull retries failed jobs three times with exponential backoff and keeps a bounded history; Bull Board shows the queue.",
       },
       {
-        title: "Idempotent ingestion",
-        text: "A unique compound index on (externalId, source) plus an upsert with $setOnInsert means fetching the same listings again creates nothing new. Each source runs inside Promise.allSettled, so one failing source doesn't stop the others.",
+        title: "Idempotent ingestion and deduplication",
+        text: "A unique compound index on (externalId, source) plus an upsert with $setOnInsert means fetching the same listings again creates nothing new. Across sources, each job gets a fingerprint (title, company and location, normalized), and a listing another board already provided is skipped. Each source runs inside Promise.allSettled, so one failing source doesn't stop the others.",
       },
       {
         title: "Search and caching",
@@ -333,7 +430,7 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         challenge: "The same listings come back on every run.",
-        solution: "Upserts keyed on each source's own id, backed by a unique index.",
+        solution: "Upserts keyed on each source's own id, backed by a unique index, plus a normalized fingerprint that skips the same job posted on another board.",
       },
       {
         challenge: "Cached responses go stale after new listings arrive.",
@@ -344,10 +441,15 @@ export const caseStudies: CaseStudy[] = [
       "End-to-end pipeline from five sources to a searchable API",
       "Runs locally with Docker Compose",
       "Serves as the data source for Job Copilot, the RAG project built on top of it",
+      "A fresh local run ingested 511 live listings from four sources in one pass (Adzuna needs API keys, so it returned none)",
+    ],
+    screenshots: [
+      { src: "/work/job-platform/bull-board-run.webp", alt: "Bull Board showing a completed run-all ingestion job and how many jobs each source saved", caption: "Bull Board: a completed ingestion run, per source", width: 1280, height: 638, wide: true },
+      { src: "/work/job-platform/mongodb-jobs.webp", alt: "MongoDB Compass showing normalized job documents in the jobs collection, with 10 indexes", caption: "Normalized jobs in MongoDB, with indexes", width: 800, height: 512, wide: true },
     ],
     status: [
       { item: "Ingestion, queue, scheduling, REST API, Meilisearch search, Redis cache", state: "Done" },
-      { item: "Deduplication across sources", state: "Not yet", note: "Duplicates are prevented per source; the same job posted on two boards is stored twice." },
+      { item: "Deduplication across sources", state: "Done" },
       { item: "Automated tests", state: "Not yet", note: "Only the default NestJS test scaffold so far." },
       { item: "Adzuna on the staggered schedule", state: "Partial", note: "Adzuna is fetched only in the 6-hourly full run." },
       { item: "Public deployment", state: "Not yet" },
@@ -355,8 +457,8 @@ export const caseStudies: CaseStudy[] = [
   },
 
   {
-    slug: "trilingual-ecommerce-boutique",
-    title: "Trilingual e-commerce boutique",
+    slug: "artisan-ecommerce-platform",
+    title: "E-commerce platform for an artisan brand",
     kind: "Freelance",
     context: "Freelance · Artisan wellness brand · Live in production",
     summary:
@@ -366,10 +468,10 @@ export const caseStudies: CaseStudy[] = [
     highlight: { value: "3 languages", label: "French · English · Arabic (right to left)" },
     cover: {
       type: "image",
-      src: "/work/boutique/home-en.webp",
-      alt: "Home page of the boutique in English, with the brand name blurred",
-      width: 1440,
-      height: 900,
+      src: "/work/boutique/shop-en.webp",
+      alt: "Shop-by-need product listing with filters and prices, brand name blurred",
+      width: 1920,
+      height: 1200,
     },
     stack: ["React 19", "TanStack Start", "TypeScript", "Tailwind CSS", "Supabase", "PostgreSQL", "Cloudflare Workers", "Vitest"],
     note: "The client's name is withheld and blurred in the screenshots.",
@@ -451,10 +553,18 @@ export const caseStudies: CaseStudy[] = [
       "220 existing products migrated into automatic product families with zero mismatches",
     ],
     screenshots: [
-      { src: "/work/boutique/home-en.webp", alt: "Home page in English, brand name blurred", caption: "Home page, English", width: 1440, height: 900 },
-      { src: "/work/boutique/needs-ar.webp", alt: "Shop-by-need page in Arabic with a right-to-left layout", caption: "Shop by need, Arabic (right to left)", width: 1440, height: 900 },
-      { src: "/work/boutique/home-mobile.webp", alt: "Home page on a phone", caption: "Home page on a phone", width: 780, height: 1688, mobile: true },
-      { src: "/work/boutique/finder-mobile.webp", alt: "Three-question bracelet finder on a phone", caption: "Bracelet finder on a phone", width: 780, height: 1688, mobile: true },
+      { src: "/work/boutique/home-en.webp", alt: "Home page hero with the two main entry points, brand name blurred", caption: "Home page", width: 1920, height: 1200 },
+      { src: "/work/boutique/needs-en.webp", alt: "Three guided ways to shop: by intention, by chakra or by zodiac sign", caption: "Three guided ways into the catalogue", width: 1920, height: 1200 },
+      { src: "/work/boutique/intention-en.webp", alt: "Grid of twelve needs to choose from, each with its own icon", caption: "Pick a need", width: 1920, height: 1200 },
+      { src: "/work/boutique/shop-en.webp", alt: "Product listing filtered by need, with category tabs and prices", caption: "Filtered listing with prices", width: 1920, height: 1200 },
+      { src: "/work/boutique/product-en.webp", alt: "Product page with stone details, wrist size and material options", caption: "Product page with size and material options", width: 1920, height: 1200 },
+      { src: "/work/boutique/chakras-en.webp", alt: "Chakra page offering a guided test or a direct choice of chakra", caption: "Guided test or direct choice", width: 1920, height: 1200 },
+      { src: "/work/boutique/home-mobile.webp", alt: "Home page on a phone", caption: "Home", width: 780, height: 1688, mobile: true },
+      { src: "/work/boutique/needs-mobile.webp", alt: "Swipeable photo cards for the three guided ways to shop, on a phone", caption: "Swipeable guided entry points", width: 780, height: 1688, mobile: true },
+      { src: "/work/boutique/workshops-mobile.webp", alt: "Workshops page on a phone with three value cards and a sticky sign-up bar", caption: "Workshops page with sticky sign-up", width: 780, height: 1688, mobile: true },
+      { src: "/work/boutique/product-mobile.webp", alt: "Product page on a phone", caption: "Product page", width: 780, height: 1688, mobile: true },
+      { src: "/work/boutique/shop-ar-mobile.webp", alt: "Product listing in Arabic on a phone, laid out right to left", caption: "Arabic, right to left", width: 780, height: 1688, mobile: true },
+      { src: "/work/boutique/cart-mobile.webp", alt: "Cart on a phone with one bracelet, the delivery fee and the total", caption: "Cart and totals", width: 780, height: 1688, mobile: true },
     ],
     status: [
       { item: "Trilingual storefront, checkout, admin with two-factor sign-in", state: "Done" },
@@ -465,6 +575,6 @@ export const caseStudies: CaseStudy[] = [
   },
 ];
 
-export const featuredSlugs = ["backend-performance-migration", "rag-portfolio-assistant", "job-platform-api"];
+export const featuredSlugs = ["backend-performance-migration", "roam-smart-rag-chatbot", "rag-portfolio-assistant", "job-platform-api"];
 export const featured = featuredSlugs.map((s) => caseStudies.find((c) => c.slug === s)!);
-export const freelanceShowcase = caseStudies.find((c) => c.slug === "trilingual-ecommerce-boutique")!;
+export const freelanceShowcase = caseStudies.find((c) => c.slug === "artisan-ecommerce-platform")!;

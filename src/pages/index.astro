@@ -18,6 +18,7 @@ import {
   skills,
   education,
   languages,
+  PROJECTS_VISIBLE,
   WEB3FORMS_ACCESS_KEY,
 } from "../data/profile";
 import { featured, freelanceShowcase } from "../data/case-studies";
@@ -144,7 +145,7 @@ const jsonLd = {
         <p class="eyebrow">Selected work</p>
         <h2 class="section-title">Case studies</h2>
         <p class="section-lead">
-          My three strongest projects, explained in depth: the problem, the architecture, my part and
+          My strongest projects, explained in depth: the problem, the architecture, my part and
           the results. Anything unfinished is labeled as such.
         </p>
         <div class="featured">
@@ -185,9 +186,12 @@ const jsonLd = {
         </div>
 
         <h3 class="subhead">More projects</h3>
-        <div class="projects">
-          {projects.map((p) => (
-            <article class="card project reveal" data-kind={p.kind}>
+        <div class="projects" id="more-projects">
+          {projects.map((p, i) => (
+            <article class="card project reveal" data-kind={p.kind} data-extra={i >= PROJECTS_VISIBLE ? "" : undefined}>
+              {p.image && (
+                <img class="project-image" src={p.image.src} alt={p.image.alt} width={p.image.width} height={p.image.height} loading="lazy" decoding="async" />
+              )}
               <div class="project-top">
                 <div>
                   <h3>{p.title}</h3>
@@ -212,6 +216,13 @@ const jsonLd = {
             </article>
           ))}
         </div>
+        {projects.length > PROJECTS_VISIBLE && (
+          <p class="more-toggle">
+            <button class="btn btn-ghost" type="button" id="projects-toggle" aria-controls="more-projects" aria-expanded="false" hidden>
+              Show {projects.length - PROJECTS_VISIBLE} more projects
+            </button>
+          </p>
+        )}
       </div>
     </section>
 
@@ -450,6 +461,30 @@ const jsonLd = {
     import { track } from "../scripts/track";
 
     initSite();
+
+    // "Show more" for the project list. Without JavaScript every project stays visible.
+    const toggle = document.getElementById("projects-toggle") as HTMLButtonElement | null;
+    const extras = document.querySelectorAll<HTMLElement>("#more-projects [data-extra]");
+    if (toggle && extras.length) {
+      const label = toggle.textContent!.trim();
+      const setOpen = (open: boolean) => {
+        extras.forEach((el) => {
+          el.hidden = !open;
+          el.classList.add("in");
+        });
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.textContent = open ? "Show fewer projects" : label;
+      };
+      setOpen(false);
+      toggle.hidden = false;
+      toggle.addEventListener("click", () => {
+        const open = toggle.getAttribute("aria-expanded") !== "true";
+        setOpen(open);
+        if (open) extras[0].querySelector<HTMLElement>("h3")?.setAttribute("tabindex", "-1");
+        if (open) extras[0].querySelector<HTMLElement>("h3")?.focus({ preventScroll: true });
+        else toggle.closest("section")?.querySelector(".subhead")?.scrollIntoView({ block: "start" });
+      });
+    }
 
     // Highlight the nav link of the section in view.
     const links = document.querySelectorAll<HTMLAnchorElement>(".nav-link");

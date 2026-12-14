@@ -30,6 +30,8 @@ Files in `public/`:
 - `photo.webp` (or `.jpg` / `.png`): square portrait, shown in the hero and on the social card
 - `cv.pdf` and `og.png`: generated, see below. The "Download CV" buttons appear when `cv.pdf` exists.
 - `work/boutique/*.webp`: client screenshots, brand name blurred
+- `work/projects/`: optional screenshots for the "More projects" cards; set `image` on the project in `profile.ts`
+  (real captures only). The first `PROJECTS_VISIBLE` projects show before the "Show more" button.
 
 After editing the data, regenerate what depends on it:
 
