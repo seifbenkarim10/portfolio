@@ -469,12 +469,12 @@ export const caseStudies: CaseStudy[] = [
     cover: {
       type: "image",
       src: "/work/boutique/shop-en.webp",
-      alt: "Shop-by-need product listing with filters and prices, brand name blurred",
+      alt: "Shop-by-need product listing with category tabs and prices; logo, photos and product names blurred",
       width: 1920,
       height: 1200,
     },
     stack: ["React 19", "TanStack Start", "TypeScript", "Tailwind CSS", "Supabase", "PostgreSQL", "Cloudflare Workers", "Vitest"],
-    note: "The client's name is withheld and blurred in the screenshots.",
+    note: "The client's name, logo, product photos, product names and contact details are blurred in the screenshots.",
     overview:
       "An online shop and experience site for an artisan brand that sells handmade stone bracelets, scents, gift boxes and workshops. It is a server-rendered React application running on Cloudflare Workers, with Supabase for the database, sign-in and file storage. I built it and I maintain it.",
     problem: [
@@ -570,6 +570,119 @@ export const caseStudies: CaseStudy[] = [
       { item: "Trilingual storefront, checkout, admin with two-factor sign-in", state: "Done" },
       { item: "Consent manager and Google Analytics 4", state: "Done" },
       { item: "Meta Conversions API", state: "Partial", note: "Built and tested; the owner switches it on from the admin." },
+      { item: "Online card payment", state: "Not yet", note: "Orders are paid on delivery." },
+    ],
+  },
+  {
+    slug: "floral-design-shop",
+    title: "Online shop for a floral design studio",
+    kind: "Freelance",
+    context: "Freelance · Floral design studio · Delivered for client review",
+    summary:
+      "A new site in French, English and Arabic for a studio making handmade paper flowers and floral lighting: shop, cash-on-delivery checkout and an admin, built on my small-business starter.",
+    description:
+      "Case study: a trilingual online shop for a floral design studio, built on React, Supabase and Cloudflare Workers from a reusable starter, with a mobile-first UX audit.",
+    highlight: { value: "−16 %", label: "home page length on phones after a UX audit" },
+    cover: {
+      type: "image",
+      src: "/work/floral/shop-en.webp",
+      alt: "Shop page with category filters, search, sort and product cards; logo, photos and product names blurred",
+      width: 1920,
+      height: 1200,
+    },
+    stack: ["React 19", "TanStack Start", "TypeScript", "Tailwind CSS", "Supabase", "PostgreSQL", "Cloudflare Workers", "Vitest"],
+    note: "The client's name, logo, product photos, product names and contact details are blurred in the screenshots.",
+    overview:
+      "A floral design studio that makes paper flowers, floral lighting and event decorations wanted a more elegant site that sells on its own. I rebuilt it from my small-business starter: the same brand story, FAQ and catalog as the old site, a cleaner design, and a shop that works well on phones, in three languages.",
+    problem: [
+      "The old site showed the products but didn't make ordering easy, especially on a phone, where most visitors arrive from social media.",
+      "The owner wanted to keep their story, their FAQ and their 12 products, and to manage the catalog themselves.",
+    ],
+    objectives: [
+      "Keep the brand's content and catalog, with a more refined look",
+      "Ordering in a few taps on a phone, paid on delivery",
+      "French, English and Arabic, including right-to-left layout",
+      "A secure admin to manage products and orders",
+    ],
+    diagrams: [
+      {
+        title: "Architecture",
+        caption: "The same architecture as my starter: public data read under row-level security, orders and emails through server functions.",
+        stages: [
+          { title: "Browser", nodes: [{ label: "React 19 · TanStack Router & Query", detail: "fr / en / ar, cart kept in the browser" }] },
+          { title: "Edge", nodes: [{ label: "Cloudflare Worker", detail: "server rendering; server functions for checkout and contact; bot protection" }] },
+          {
+            title: "Data",
+            nodes: [
+              { label: "Postgres (Supabase)", detail: "products, orders; prices recomputed by an order function" },
+              { label: "Auth + Storage", detail: "password + TOTP for the admin; product images" },
+            ],
+          },
+          { title: "Services", nodes: [{ label: "Resend", detail: "order and contact emails" }] },
+        ],
+      },
+    ],
+    contribution:
+      "I'm the only developer: brand configuration, content in three languages, catalog migration, design and UX, and the client presentation.",
+    implementation: [
+      {
+        title: "Built from my starter",
+        text: "The site is a per-client configuration of my small-business starter: brand values, texts in three languages and the theme live in a few config files, so checkout, admin, emails and security come already tested.",
+      },
+      {
+        title: "Catalog migration",
+        text: "The 12 products of the old shop were moved over with their photos, prices, sizes and colours, through the admin's spreadsheet import.",
+      },
+      {
+        title: "Product page designed for phones",
+        text: "Square swipeable photos, the price right under the title, a colour grid and a buy bar that stays in reach while scrolling.",
+      },
+      {
+        title: "UX audit, then fixes",
+        text: "I wrote a UX report on the home page and the shop for desktop and phones, then applied it: category picture cards that open the filtered shop, swipe rows on phones, search and sort kept in the URL, promotion badges, and responsive WebP images with an eagerly loaded hero.",
+      },
+      {
+        title: "Cash-on-delivery checkout",
+        text: "The browser sends only product IDs, quantities, size and colour; the database computes every price, checks stock and returns the order number.",
+      },
+    ],
+    challenges: [
+      {
+        challenge: "The home page was very long on phones.",
+        solution: "Three-card sections became swipe rows and the FAQ shows its six most useful questions first: the page got 16 % shorter.",
+      },
+      {
+        challenge: "Keeping the brand's voice while redesigning.",
+        solution: "The story and FAQ were kept from the old site, reordered so buying questions come first, and translated into English and Arabic.",
+      },
+      {
+        challenge: "Showing the work before it's deployed.",
+        solution: "A 72-second captioned video walkthrough of the site on desktop and phones, made for the client.",
+      },
+    ],
+    results: [
+      "Complete site in three languages, delivered for the client's review",
+      "12 products migrated with their photos, sizes and colours",
+      "368 automated tests passing, type check and production build clean",
+    ],
+    screenshots: [
+      { src: "/work/floral/home-en.webp", alt: "Home page hero with a headline, two buttons and a blurred photo", caption: "Home page", width: 1920, height: 1200 },
+      { src: "/work/floral/categories-en.webp", alt: "Three picture cards, each opening one collection of the shop", caption: "Collections that open the filtered shop", width: 1920, height: 1200 },
+      { src: "/work/floral/shop-en.webp", alt: "Shop with category chips, search, product count, sort and product cards", caption: "Shop with filters, search and sort", width: 1920, height: 1200 },
+      { src: "/work/floral/product-en.webp", alt: "Product page with a colour grid and an add-to-cart button", caption: "Product page with colour choice", width: 1920, height: 1200 },
+      { src: "/work/floral/about-en.webp", alt: "About page with the brand story next to a photo", caption: "Brand story", width: 1920, height: 1200 },
+      { src: "/work/floral/faq-en.webp", alt: "FAQ with six questions and a button to see the others", caption: "FAQ, buying questions first", width: 1920, height: 1200 },
+      { src: "/work/floral/home-mobile.webp", alt: "Home page on a phone", caption: "Home", width: 780, height: 1688, mobile: true },
+      { src: "/work/floral/categories-mobile.webp", alt: "Swipeable collection cards on a phone", caption: "Swipeable collections", width: 780, height: 1688, mobile: true },
+      { src: "/work/floral/shop-mobile.webp", alt: "Shop on a phone with scrollable category chips, search and sort", caption: "Shop", width: 780, height: 1688, mobile: true },
+      { src: "/work/floral/product-mobile.webp", alt: "Product page on a phone with swipeable photos", caption: "Product page", width: 780, height: 1688, mobile: true },
+      { src: "/work/floral/shop-ar-mobile.webp", alt: "Shop in Arabic on a phone, laid out right to left", caption: "Arabic, right to left", width: 780, height: 1688, mobile: true },
+      { src: "/work/floral/cart-mobile.webp", alt: "Cart on a phone with one item, its colour, the delivery fee and the total", caption: "Cart and totals", width: 780, height: 1688, mobile: true },
+    ],
+    status: [
+      { item: "Site in three languages, shop, checkout, admin", state: "Done" },
+      { item: "Catalog of the old site", state: "Done" },
+      { item: "Public deployment", state: "Not yet", note: "Waiting for the client's go-ahead; the site runs locally and in a private repository." },
       { item: "Online card payment", state: "Not yet", note: "Orders are paid on delivery." },
     ],
   },

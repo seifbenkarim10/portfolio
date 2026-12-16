@@ -115,6 +115,49 @@ export const PROJECTS_VISIBLE = 4;
 /** Smaller projects, listed compactly under the case studies (first ones shown first). */
 export const projects: Project[] = [
   {
+    title: "E-commerce platform for an artisan brand",
+    context: "Freelance client · Live in production",
+    kind: "Freelance",
+    summary:
+      "Online shop in French, English and Arabic for a brand selling handmade bracelets, scents and workshops. I built it and I maintain it.",
+    points: [
+      "Checkout prices recomputed in the database, so they can't be tampered with from the browser",
+      "Admin area protected by password and two-factor codes, enforced down to the database rules",
+      "Analytics and server-side ad tracking only with visitor consent",
+    ],
+    stack: ["React 19", "TanStack Start", "Supabase", "PostgreSQL", "Cloudflare Workers"],
+    link: "/work/artisan-ecommerce-platform/",
+    image: { src: "/work/boutique/shop-en.webp", alt: "Shop page of the artisan brand site; logo, photos and product names blurred", width: 1920, height: 1200 },
+  },
+  {
+    title: "Online shop for a floral design studio",
+    context: "Freelance client · Delivered for review",
+    kind: "Freelance",
+    summary:
+      "New trilingual site for a studio making handmade paper flowers and floral lighting, built on my small-business starter.",
+    points: [
+      "Shop, cash-on-delivery checkout and secure admin, in French, English and Arabic",
+      "12 products migrated from the old site with photos, sizes and colours",
+      "UX audit on desktop and phones, then fixes: the home page got 16 % shorter on phones",
+    ],
+    stack: ["React 19", "TanStack Start", "Supabase", "Tailwind CSS", "Cloudflare Workers"],
+    link: "/work/floral-design-shop/",
+    image: { src: "/work/floral/shop-en.webp", alt: "Shop page of the floral studio site, logo, photos and product names blurred", width: 1920, height: 1200 },
+  },
+  {
+    title: "Small-business website starter",
+    context: "Reusable base for my freelance projects · Tested locally",
+    kind: "Freelance",
+    summary:
+      "One codebase that becomes an online shop, a showcase catalog or a services site, configured per client.",
+    points: [
+      "Three site types from a single configuration value: shop, showcase, services",
+      "Unit, type and database tests (pgTAP) run in CI on every pull request",
+      "Bot protection (Turnstile + per-IP rate limiting) on every public form",
+    ],
+    stack: ["TypeScript", "TanStack Start", "PostgreSQL", "pgTAP", "Vitest", "GitHub Actions"],
+  },
+  {
     title: "Job Copilot",
     context: "Personal microservice · Open source",
     kind: "Personal",
@@ -171,19 +214,6 @@ export const projects: Project[] = [
       "Generates the correct XML so downstream automation runs without manual input",
     ],
     stack: ["TypeScript", "MongoDB", "XML", "Document parsing"],
-  },
-  {
-    title: "Small-business website starter",
-    context: "Reusable base for my freelance projects · Tested locally",
-    kind: "Freelance",
-    summary:
-      "One codebase that becomes an online shop, a showcase catalog or a services site, configured per client.",
-    points: [
-      "Three site types from a single configuration value: shop, showcase, services",
-      "Unit, type and database tests (pgTAP) run in CI on every pull request",
-      "Bot protection (Turnstile + per-IP rate limiting) on every public form",
-    ],
-    stack: ["TypeScript", "TanStack Start", "PostgreSQL", "pgTAP", "Vitest", "GitHub Actions"],
   },
   {
     title: "End-to-end testing proof of concept",

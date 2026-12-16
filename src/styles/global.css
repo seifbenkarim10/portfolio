@@ -1863,6 +1863,18 @@ footer a:hover {
   gap: 1.25rem;
 }
 
+/* Standalone text links: at least a 24 px tall tap target (WCAG 2.2 target size). */
+.hero-meta a,
+.hero-business a,
+.footer-links a,
+.crumbs a,
+.project-link a,
+.case-card h3 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+}
+
 /* Case-study page */
 .case-hero {
   position: relative;
@@ -1878,7 +1890,9 @@ footer a:hover {
   font-size: 0.88rem;
   color: var(--muted);
 }
-.crumbs a {
+.crumbs a,
+.project-link a,
+.case-card h3 a {
   color: var(--muted);
   text-decoration: none;
 }
@@ -2433,8 +2447,15 @@ footer a:hover {
 .project-image {
   width: calc(100% + 3.2rem);
   max-width: none;
+  /* A short banner, cropped rather than scaled, so the card stays close to its neighbours' height. */
   height: auto;
+  aspect-ratio: 3 / 1;
+  object-fit: cover;
+  object-position: 50% 40%;
   margin: -1.6rem -1.6rem 1.25rem;
   border-bottom: 1px solid var(--line);
   border-radius: var(--radius) var(--radius) 0 0;
+}
+@media (max-width: 640px) {
+  .project-image { aspect-ratio: 2 / 1; }
 }
