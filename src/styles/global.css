@@ -1404,6 +1404,10 @@ footer a:hover {
   flex-wrap: wrap;
   gap: 0.45rem;
 }
+/* A restored conversation hides the suggestions; display: flex would otherwise override [hidden]. */
+.chat-suggestions[hidden] {
+  display: none;
+}
 .chip {
   padding: 0.45rem 0.75rem;
   border-radius: 12px;
